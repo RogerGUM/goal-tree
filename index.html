@@ -1,0 +1,2280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0E1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Goal Tree | Ginger Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap">
+<style>
+:root{
+  --bg:#0E1115; --card:#15181E; --card2:#1B2029; --card3:#232A36; --border:#272C35; --border2:#353C4A;
+  --text:#F8FAFC; --muted:#8A96A8; --muted2:#B4BECC;
+  --ginger:#F5A447; --ginger-l:#FBB76A; --ginger-d:#EC6D13; --navy:#2B5B82; --navy-d:#193B57; --navy-l:#6FA3D6;
+  --ok:#3CC9A5; --bad:#F47C7C; --r:14px; --shadow:0 18px 50px rgba(0,0,0,.45);
+  --safe-b:env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{overflow:hidden}
+button{font:inherit;color:inherit}
+input,textarea,select{font:inherit;color:var(--text)}
+a{color:var(--ginger-l)}
+h1,h2,h3{font-family:Syne,Inter,sans-serif;letter-spacing:-.01em;margin:0}
+.muted{color:var(--muted)}
+.hide{display:none!important}
+svg{overflow:visible}
+
+/* ---------- App shell ---------- */
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+header.top{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--border);background:rgba(14,17,21,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:20;flex-wrap:nowrap;min-height:58px}
+.brand{display:flex;align-items:baseline;gap:8px;white-space:nowrap;cursor:pointer}
+.brand b{font-family:Syne,Inter,sans-serif;font-weight:800;color:var(--ginger);font-size:18px}
+.brand span{font-family:Syne,Inter,sans-serif;font-weight:700;font-size:16px}
+.treesel{max-width:260px;min-width:0;flex:0 1 260px;background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:7px 10px;font-size:14px;color:var(--text)}
+nav.tabs{display:flex;gap:2px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:4px;margin:0 auto}
+nav.tabs button{border:0;background:transparent;color:var(--muted);padding:7px 13px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer;display:flex;gap:7px;align-items:center;white-space:nowrap;transition:background .2s,color .2s}
+nav.tabs button:hover{color:var(--text)}
+nav.tabs button.on{background:var(--ginger);color:#16110a}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.saved{font-size:12px;color:var(--muted);min-width:44px;text-align:right}
+.iconbtn{width:38px;height:38px;border-radius:10px;background:var(--card);border:1px solid var(--border2);display:grid;place-items:center;cursor:pointer;color:var(--text);flex:none}
+.iconbtn:hover{border-color:var(--ginger)}
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+.view.on{display:block}
+
+/* ---------- Controls ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ginger);color:#16110a;border:0;border-radius:11px;padding:10px 16px;font-weight:700;cursor:pointer;text-decoration:none;transition:transform .12s,background .2s,box-shadow .2s;font-size:15px;line-height:1.2}
+.btn:hover{background:var(--ginger-l);box-shadow:0 6px 22px rgba(245,164,71,.25)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border2)}
+.btn.ghost:hover{border-color:var(--ginger);box-shadow:none;background:rgba(245,164,71,.06)}
+.btn.navy{background:var(--navy);color:#fff}.btn.navy:hover{background:#346d9b;box-shadow:none}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+.btn.lg{padding:14px 22px;font-size:16px;border-radius:13px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.linkbtn{background:none;border:0;color:var(--ginger-l);cursor:pointer;padding:4px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border2);background:var(--card2);color:var(--muted2);padding:6px 11px;border-radius:999px;font-size:13px;cursor:pointer;user-select:none;-webkit-user-select:none;transition:all .15s;line-height:1.25}
+.chip:hover{border-color:var(--muted)}
+.chip.on{background:rgba(245,164,71,.15);border-color:var(--ginger);color:var(--ginger-l)}
+.chip .x{opacity:.6;margin-left:2px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.field{display:block;margin:14px 0}
+.field>span,.lbl{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.inp,textarea.inp,select.inp{width:100%;background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;outline:none;transition:border .15s,box-shadow .15s;font-size:16px}
+textarea.inp{resize:vertical;min-height:70px;line-height:1.45}
+.inp:focus{border-color:var(--ginger);box-shadow:0 0 0 3px rgba(245,164,71,.18)}
+.inp.big{font-size:19px;font-weight:600;font-family:Inter,sans-serif}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.coach{border-left:3px solid var(--ginger);background:rgba(245,164,71,.07);padding:10px 12px;border-radius:8px;font-size:14px;margin:12px 0;color:var(--muted2)}
+.coach b{color:var(--text)}
+.coach.good{border-color:var(--ok);background:rgba(60,201,165,.08)}
+.coach.warn{border-color:var(--bad);background:rgba(244,124,124,.07)}
+.tip{font-size:13.5px;color:var(--muted);margin-top:10px}
+.tip summary{cursor:pointer;color:var(--ginger-l);font-weight:600;list-style:none}
+.tip summary::-webkit-details-marker{display:none}
+.tip summary::before{content:"+ ";}
+.tip[open] summary::before{content:"\2212  ";}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--muted);padding:6px 10px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--card3);color:var(--text);box-shadow:inset 0 0 0 1px var(--border2)}
+.seg.ginger button.on{background:var(--ginger);color:#16110a;box-shadow:none}
+.dots{display:inline-flex;gap:4px;align-items:center}
+.dots button{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border2);background:transparent;cursor:pointer;padding:0;transition:all .12s}
+.dots button.on{background:var(--c,var(--ginger));border-color:var(--c,var(--ginger))}
+.tagchip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;line-height:1.3}
+.tag-claude{background:var(--navy);color:#fff}
+.tag-draft{border:1.5px solid var(--ginger);color:var(--ginger-l);padding:2px 8px}
+.tag-you{background:var(--ginger);color:#16110a}
+.tag-none{border:1px dashed var(--border2);color:var(--muted)}
+.mini{font-size:12px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--card3);color:var(--muted2);white-space:nowrap}
+.bar{height:8px;background:var(--card3);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--ginger-d),var(--ginger));border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bar.ok>i{background:linear-gradient(90deg,#26a585,var(--ok))}
+hr.sep{border:0;border-top:1px solid var(--border);margin:18px 0}
+
+/* ---------- Build view ---------- */
+#v-build.on{display:grid;grid-template-columns:minmax(360px,450px) 1fr;grid-template-rows:auto 1fr;overflow:hidden}
+.stepper{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--border);scrollbar-width:none;background:var(--bg)}
+.stepper::-webkit-scrollbar{display:none}
+.st{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;border:1px solid var(--border);color:var(--muted);white-space:nowrap;font-size:13px;font-weight:600;cursor:pointer;background:var(--card);transition:all .2s;flex:none}
+.st .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--card3);font-weight:800;font-size:12px;color:var(--muted2);transition:all .2s}
+.st:hover{color:var(--text)}
+.st.on{border-color:var(--ginger);color:var(--text);box-shadow:0 0 0 3px rgba(245,164,71,.12)}
+.st.on .n{background:var(--ginger);color:#16110a}
+.st.done .n{background:var(--ok);color:#052b21}
+.st.plan{border-style:dashed}
+.stepcol{overflow:auto;border-right:1px solid var(--border);padding:22px 22px 0;position:relative;-webkit-overflow-scrolling:touch}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ginger)}
+.stephead h2{font-size:28px;margin:6px 0 6px;line-height:1.15}
+.stephead .lead{color:var(--muted2);margin:0 0 6px;font-size:15.5px}
+.stepnav{position:sticky;bottom:0;background:linear-gradient(rgba(14,17,21,0),var(--bg) 32%);padding:26px 0 18px;display:flex;justify-content:space-between;gap:10px;margin-top:10px;z-index:3}
+.mapcol{position:relative;min-height:0;min-width:0}
+.stepbody{animation:slidein .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes slidein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.starters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.starter{text-align:left;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;cursor:pointer;transition:all .18s;display:flex;flex-direction:column;gap:4px;min-height:84px}
+.starter:hover{border-color:var(--ginger);transform:translateY(-2px);background:var(--card2)}
+.starter b{font-size:14px}
+.starter span{font-size:12.5px;color:var(--muted)}
+.starter .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(245,164,71,.14);color:var(--ginger);margin-bottom:2px}
+.starter[disabled]{opacity:.4;pointer-events:none}
+.choice{display:grid;gap:10px;margin:12px 0}
+.choice button{text-align:left;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;transition:all .15s}
+.choice button b{display:block;font-size:15px}
+.choice button span{font-size:13px;color:var(--muted)}
+.choice button.on{border-color:var(--ginger);background:rgba(245,164,71,.08)}
+.factor{display:grid;grid-template-columns:1fr 64px 64px 30px;gap:6px;margin-bottom:6px;align-items:center}
+.factor .inp{padding:8px 9px;font-size:15px}
+.fbar{margin:8px 0 10px}
+.fbar .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.fbar.bn .top b{color:var(--ginger-l)}
+.fbar.bn .bar{box-shadow:0 0 0 1px var(--ginger),0 0 14px rgba(245,164,71,.35)}
+.selcard{border:1px solid var(--border2);border-left:4px solid var(--c,var(--ginger));border-radius:12px;padding:12px;background:var(--card);margin:12px 0}
+.selcard .path{font-size:12px;color:var(--muted);margin-bottom:2px}
+.selcard .txt{font-weight:700;font-size:16px}
+.kidlist{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.kid{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:6px 6px 6px 10px;font-size:14px;animation:slidein .3s}
+.kid .grow{flex:1;cursor:pointer}
+.kid button{background:none;border:0;color:var(--muted);cursor:pointer;width:26px;height:26px;border-radius:6px}
+.kid button:hover{background:var(--card3);color:var(--text)}
+.addrow{display:flex;gap:8px}
+.addrow .inp{flex:1}
+.lrow{border:1px solid var(--border);border-left:4px solid var(--c);border-radius:12px;padding:10px 12px;background:var(--card);margin-bottom:8px;transition:border .2s}
+.lrow.ok{border-color:rgba(60,201,165,.45);border-left-color:var(--c)}
+.lrow .t{font-weight:600;font-size:14.5px;width:100%;background:transparent;border:0;border-bottom:1px dashed transparent;padding:2px 0;outline:none}
+.lrow .t:focus{border-bottom-color:var(--ginger)}
+.lrow .ctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.ck{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:4px 9px;border-radius:999px;border:1px solid var(--border2);color:var(--muted);cursor:pointer;background:transparent}
+.ck.yes{border-color:rgba(60,201,165,.6);color:var(--ok);background:rgba(60,201,165,.08)}
+.ck.no{border-color:rgba(244,124,124,.5);color:var(--bad)}
+select.mini-sel{background:var(--card2);border:1px solid var(--border2);border-radius:999px;padding:4px 8px;font-size:12.5px;color:var(--text)}
+.ownin{width:110px;background:var(--card2);border:1px solid var(--border2);border-radius:999px;padding:4px 10px;font-size:12.5px;outline:none}
+.qcard{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border2);border-radius:16px;padding:16px;margin:12px 0;position:relative;overflow:hidden}
+.qcard .q{font-size:17px;font-weight:700;margin:8px 0 12px;line-height:1.35}
+.qcard .qn{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.qbtns{display:flex;gap:8px}
+.qbtns .btn{flex:1}
+.qprog{display:flex;gap:4px;margin-top:12px}
+.qprog i{flex:1;height:4px;border-radius:9px;background:var(--card3)}
+.qprog i.on{background:var(--ginger)}
+.result{text-align:center;padding:10px 0 4px;animation:popin .45s cubic-bezier(.2,.9,.3,1.4)}
+.result .tagchip{font-size:16px;padding:8px 16px}
+.result .why{color:var(--muted2);font-size:14px;margin-top:10px}
+@keyframes popin{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.donutrow{display:flex;align-items:center;gap:16px;margin:12px 0}
+.legendlist{display:flex;flex-direction:column;gap:5px;font-size:13px}
+.legendlist i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rrow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;border:1px solid var(--border);border-left:4px solid var(--c);border-radius:12px;padding:10px 12px;background:var(--card);margin-bottom:8px;align-items:center}
+.rrow.top3{border-color:rgba(245,164,71,.6);box-shadow:0 0 0 1px rgba(245,164,71,.25),0 6px 24px rgba(245,164,71,.08)}
+.rrow .t{font-weight:600;font-size:14px}
+.rrow .raters{grid-column:1/-1;display:flex;gap:14px;flex-wrap:wrap}
+.rater{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.score{font-family:Inter,sans-serif;font-weight:800;font-size:18px;color:var(--ginger-l);min-width:38px;text-align:right}
+.score.none{color:var(--border2)}
+.wkcard{border:1px solid var(--border2);border-radius:14px;padding:14px;background:var(--card);margin-bottom:12px;border-left:4px solid var(--c)}
+.wkcard .t{font-weight:700;margin-bottom:8px}
+.ifthen{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;font-size:13px;color:var(--muted)}
+.ifthen .inp{padding:7px 10px;font-size:15px}
+
+/* ---------- Map ---------- */
+.mapwrap{position:absolute;inset:0;overflow:hidden}
+svg.mapsvg,svg.sunsvg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(ellipse at 30% 0%,rgba(43,91,130,.22),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(245,164,71,.08),transparent 50%),radial-gradient(rgba(138,150,168,.13) 1px,transparent 1.3px) 0 0/24px 24px,var(--bg)}
+svg.mapsvg.panning{cursor:grabbing}
+.maptools{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:4}
+.maptools .iconbtn{width:36px;height:36px;background:rgba(21,24,30,.92);backdrop-filter:blur(6px)}
+.legend{position:absolute;left:12px;bottom:12px;z-index:4;background:rgba(21,24,30,.92);border:1px solid var(--border);border-radius:12px;padding:9px 11px;font-size:12px;color:var(--muted2);max-width:min(560px,calc(100% - 24px));backdrop-filter:blur(6px)}
+.legend .lg{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.legend .sw{display:inline-block;width:18px;height:0;border-top:2px solid var(--muted2);vertical-align:middle;margin-right:5px}
+.legend .sw.dash{border-top-style:dashed}
+.legend i.bc{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.maphint{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:4;background:rgba(21,24,30,.94);border:1px solid var(--border2);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--muted2);white-space:nowrap;pointer-events:none;animation:slidein .4s}
+.node{cursor:pointer}
+.node .inner{transform-box:fill-box;transform-origin:center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.node .box{fill:var(--card2);stroke-width:1.6;transition:stroke .2s}
+.node.root .box{stroke-width:2.2}
+.node:hover .box{fill:#202633}
+.node .t{fill:var(--text);font:600 13px Inter,system-ui,sans-serif}
+.node.root .t{font:700 15px Syne,Inter,sans-serif}
+.node .sub{fill:var(--muted);font:500 11.5px Inter,system-ui,sans-serif}
+.node .ct{font:700 10.5px Inter,system-ui,sans-serif}
+.node.notready .box{stroke-dasharray:5 4}
+.node.done .t{fill:var(--muted)}
+.node.sel .box{stroke:var(--ginger)!important;stroke-width:2.8}
+.node.pulse .box{animation:pulse 1.5s ease-in-out infinite}
+.node.dim{opacity:.32}
+@keyframes pulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.25}}
+.node .inner.enter{animation:pop .5s cubic-bezier(.2,.9,.3,1.35) both}
+@keyframes pop{from{opacity:0;transform:scale(.55)}}
+.link{fill:none;stroke-width:2;stroke-opacity:.6;transition:stroke-opacity .2s}
+.link.any{stroke-dasharray:6 5}
+.link.enter{animation:fadein .6s ease both}
+.link.dim{stroke-opacity:.15}
+@keyframes fadein{from{opacity:0}}
+.howbtn{opacity:0;transition:opacity .15s}
+.node.sel .howbtn,.showhow .howbtn{opacity:1}
+.node:hover .howbtn{opacity:1}
+.howbtn rect{fill:var(--ginger)}
+.howbtn text{fill:#16110a;font:800 11px Inter,sans-serif}
+.tog circle{fill:var(--card3);stroke:var(--border2)}
+.tog text{fill:var(--muted2);font:700 10px Inter,sans-serif}
+.tog:hover circle{stroke:var(--ginger)}
+.whyb .box{fill:rgba(43,91,130,.25);stroke:var(--navy-l);stroke-dasharray:3 4;stroke-width:1.4}
+.whyb .t{fill:var(--muted2);font:500 12.5px Inter,sans-serif}
+.whyb .k{fill:var(--navy-l);font:800 10.5px Inter,sans-serif;letter-spacing:.1em}
+
+/* ---------- Sunburst ---------- */
+#v-sun.on{display:grid;grid-template-columns:1fr 330px;overflow:hidden}
+.sunhost{position:relative;min-height:0}
+.sunside{border-left:1px solid var(--border);padding:20px;overflow:auto}
+.arc{cursor:pointer;transition:opacity .2s}
+.arc:hover .bgp{fill-opacity:.55}
+.arc .bgp{stroke:var(--bg);stroke-width:1.5}
+.arc text{font:600 11px Inter,sans-serif;fill:var(--text);pointer-events:none}
+.sunsvg .center{cursor:pointer}
+.sunsvg .zoomin{animation:sunin .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes sunin{from{opacity:0;transform:scale(.86) rotate(-8deg)}to{opacity:1;transform:none}}
+.sunsvg .zoomin{transform-box:view-box;transform-origin:center}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.crumbs button{background:none;border:0;color:var(--ginger-l);cursor:pointer;padding:0;font-size:12.5px}
+
+/* ---------- Board ---------- */
+.boardbar{display:flex;align-items:center;gap:12px;padding:16px 18px 0;flex-wrap:wrap}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:14px;padding:16px 18px 40px;min-height:calc(100% - 60px);align-items:start}
+.col{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;min-height:240px;transition:border .15s,background .15s}
+.col.over{border-color:var(--ginger);background:rgba(245,164,71,.05)}
+.col h3{font-size:15px;display:flex;justify-content:space-between;align-items:center;margin:2px 4px 12px}
+.col h3 .pill{font-family:Inter,sans-serif}
+.kcard{background:var(--card2);border:1px solid var(--border2);border-left:4px solid var(--c);border-radius:12px;padding:10px 12px;margin-bottom:9px;cursor:grab;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;transition:transform .15s,box-shadow .15s,opacity .15s}
+.kcard:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.kcard .kt{font-weight:600;font-size:14px;line-height:1.35}
+.kcard .km{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
+.kcard.dragging{opacity:.3}
+.kcard.isdone .kt{text-decoration:line-through;color:var(--muted)}
+.dragghost{position:fixed;pointer-events:none;z-index:90;transform:rotate(2.5deg) scale(1.03);box-shadow:var(--shadow);opacity:.95}
+.colempty{border:1px dashed var(--border2);border-radius:12px;padding:16px;text-align:center;font-size:13px;color:var(--muted)}
+
+/* ---------- Week + Plan ---------- */
+.page{max-width:1000px;margin:0 auto;padding:24px 20px 60px}
+.pagehead{display:flex;align-items:center;gap:18px;margin-bottom:20px;flex-wrap:wrap}
+.pagehead h1{font-size:30px;line-height:1.15}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.tile{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
+.tile .k{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tile .v{font-family:Inter,sans-serif;font-weight:800;letter-spacing:-.01em;font-size:22px;margin-top:4px;line-height:1.2}
+.tile .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.wkgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+.task{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--c);border-radius:14px;padding:14px;margin-bottom:10px;transition:all .25s}
+.task.isdone{opacity:.55}
+.task.isdone .tt{text-decoration:line-through}
+.cbox{width:28px;height:28px;border-radius:9px;border:2px solid var(--border2);background:transparent;cursor:pointer;flex:none;display:grid;place-items:center;color:transparent;transition:all .2s}
+.cbox.on{background:var(--ok);border-color:var(--ok);color:#052b21}
+.task .tt{font-weight:700;font-size:15.5px}
+.task .tm{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.task .ift{font-size:13.5px;color:var(--muted2);margin-top:8px;line-height:1.45}
+.task .ift b{color:var(--ginger-l);font-weight:600}
+.empty{border:1px dashed var(--border2);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
+.doc{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:30px;position:relative;overflow:hidden}
+.doc::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--ginger-d),var(--ginger),var(--navy-l))}
+.doc h1{font-size:30px;line-height:1.15;margin:6px 0 8px}
+.doc h3{font-size:17px;margin:26px 0 10px;color:var(--ginger-l)}
+.doc .whyline{color:var(--muted2);font-size:16px}
+.callout{display:flex;gap:12px;align-items:center;background:rgba(245,164,71,.08);border:1px solid rgba(245,164,71,.35);border-radius:14px;padding:12px 14px;margin:14px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;text-align:left;padding:8px;border-bottom:1px solid var(--border2)}
+.tbl td{padding:9px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+.tbl tr.br td{padding-top:16px;font-weight:800;font-family:Syne,sans-serif;font-size:14px;border-bottom:0}
+.tbl td.dn{color:var(--muted);text-decoration:line-through}
+.planact{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.whogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.who{border-radius:14px;padding:14px;border:1px solid var(--border)}
+.who .n{font-family:Inter,sans-serif;font-size:26px;font-weight:800}
+.planvis{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:center}
+
+/* ---------- Drawer, modal, toast ---------- */
+#drawer{position:fixed;right:0;top:0;bottom:0;width:420px;max-width:100%;background:var(--card);border-left:1px solid var(--border2);transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:50;overflow:auto;padding:18px 18px 40px;box-shadow:var(--shadow);-webkit-overflow-scrolling:touch}
+#drawer.open{transform:none}
+.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+.dsec{border-top:1px solid var(--border);padding-top:12px;margin-top:14px}
+.dsec>.lbl{margin-bottom:8px}
+.modal-bg{position:fixed;inset:0;background:rgba(5,7,10,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:none;z-index:70;align-items:center;justify-content:center;padding:16px}
+.modal-bg.on{display:flex;animation:fadein .2s}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:20px;max-width:640px;width:100%;max-height:92dvh;overflow:auto;padding:24px;box-shadow:var(--shadow);animation:popin .3s cubic-bezier(.2,.9,.3,1.2)}
+.modal h2{font-size:24px;margin-bottom:6px}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.menu{position:fixed;z-index:65;background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:6px;box-shadow:var(--shadow);min-width:250px;display:none;animation:popin .18s}
+.menu.on{display:block}
+.menu button{display:flex;width:100%;text-align:left;background:none;border:0;padding:9px 12px;border-radius:9px;cursor:pointer;font-size:14px;gap:10px;align-items:center}
+.menu button:hover{background:var(--card3)}
+.menu hr{border:0;border-top:1px solid var(--border);margin:5px 0}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);background:var(--card3);border:1px solid var(--border2);border-radius:12px;padding:10px 14px;font-size:14px;z-index:95;opacity:0;pointer-events:none;transition:all .3s;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow);max-width:calc(100% - 24px)}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+pre.copybox{white-space:pre-wrap;background:var(--bg);border:1px solid var(--border2);border-radius:12px;padding:12px;font:12.5px/1.5 ui-monospace,Menlo,monospace;max-height:42vh;overflow:auto;color:var(--muted2)}
+
+/* ---------- Welcome ---------- */
+#welcome{position:fixed;inset:0;z-index:80;background:radial-gradient(ellipse at 20% 0%,rgba(43,91,130,.35),transparent 55%),radial-gradient(ellipse at 100% 100%,rgba(245,164,71,.14),transparent 55%),var(--bg);display:none;overflow:auto}
+#welcome.on{display:block}
+.wl{max-width:1120px;margin:0 auto;padding:48px 24px;display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;min-height:100%}
+.wl h1{font-size:50px;line-height:1.04;margin:14px 0 16px}
+.wl h1 em{font-style:normal;color:var(--ginger)}
+.wl p.lead{font-size:18px;color:var(--muted2);margin:0 0 24px;max-width:520px}
+.wlsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 26px}
+.wlstep{background:rgba(21,24,30,.8);border:1px solid var(--border);border-radius:14px;padding:12px}
+.wlstep b{font-family:Syne,sans-serif;font-size:15px;display:block}
+.wlstep span{font-size:13px;color:var(--muted)}
+.wlstep i{font-style:normal;font-family:Inter,sans-serif;font-weight:800;color:var(--ginger);font-size:13px}
+.wlcta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wltree{width:100%;height:auto}
+.wltree .wp{fill:none;stroke-width:2.4;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.1s cubic-bezier(.4,.1,.2,1) forwards}
+.wltree .wn{opacity:0;animation:wpop .6s cubic-bezier(.2,.9,.3,1.35) forwards;transform-box:fill-box;transform-origin:center}
+@keyframes wpop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
+.wltree text{font-family:Inter,sans-serif}
+@keyframes draw{to{stroke-dashoffset:0}}
+.glowpulse{animation:gp 2.6s ease-in-out infinite}
+@keyframes gp{0%,100%{opacity:.35}50%{opacity:.9}}
+.footer-note{font-size:12px;color:var(--muted);margin-top:22px}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1100px){ nav.tabs button .tl{display:none} nav.tabs button{padding:8px 11px} }
+@media (max-width:860px){
+  #v-sun.on{grid-template-columns:1fr;grid-template-rows:minmax(380px,62vh) auto;overflow:auto}
+  .sunside{border-left:0;border-top:1px solid var(--border)}
+  .wl{grid-template-columns:1fr;padding:28px 20px 40px;gap:8px}
+  .wl h1{font-size:36px}
+  .wl .wlvis{order:-1;max-width:460px}
+  .tiles{grid-template-columns:1fr 1fr}
+  .wkgrid{grid-template-columns:1fr}
+  .planvis{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  header.top{padding:8px 10px;gap:8px;min-height:52px;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+  #toast{bottom:calc(78px + var(--safe-b))}
+  .brand span{display:none}
+  .saved{display:none}
+  .treesel{flex:1 1 auto;max-width:none}
+  nav.tabs{position:fixed;bottom:0;left:0;right:0;margin:0;border-radius:0;border:0;border-top:1px solid var(--border);justify-content:space-around;padding:6px 4px calc(6px + var(--safe-b));z-index:30;background:rgba(17,20,26,.97);backdrop-filter:blur(10px)}
+  nav.tabs button{flex-direction:column;gap:2px;padding:5px 6px;font-size:10.5px;border-radius:10px;flex:1}
+  nav.tabs button .tl{display:block}
+  nav.tabs button.on{background:rgba(245,164,71,.16);color:var(--ginger)}
+  main{margin-bottom:calc(60px + var(--safe-b))}
+  #v-build.on{display:block;overflow:auto}
+  .stepper{position:sticky;top:0;z-index:5}
+  .stepcol{border-right:0;overflow:visible;padding:16px 16px 0}
+  .stepnav{bottom:0}
+  .mapcol{height:64vh;border-top:1px solid var(--border)}
+  .stephead h2{font-size:24px}
+  .starters{grid-template-columns:1fr 1fr}
+  .grid3{grid-template-columns:1fr 1fr}
+  .board{grid-auto-columns:82vw;scroll-snap-type:x mandatory;overflow-x:auto}
+  .col{scroll-snap-align:start}
+  #drawer{top:auto;left:0;width:100%;max-height:86dvh;border-left:0;border-top:1px solid var(--border2);border-radius:20px 20px 0 0;transform:translateY(105%);padding-bottom:calc(30px + var(--safe-b))}
+  #drawer.open{transform:none}
+  .legend{display:none}
+  .legend.on{display:block}
+  .page{padding:18px 14px 40px}
+  .pagehead h1{font-size:23px}
+  .doc h1{font-size:24px}
+  .doc{padding:20px}
+  .whogrid{grid-template-columns:1fr}
+  .tiles .tile .v{font-size:19px}
+  .modal{padding:18px}
+}
+@media (max-width:420px){ .starters{grid-template-columns:1fr} .wlsteps{grid-template-columns:1fr} }
+
+/* ---------- Print ---------- */
+@media print{
+  @page{margin:14mm}
+  html,body{background:#fff!important;color:#111;overflow:visible;height:auto}
+  header.top,nav.tabs,.noprint,#drawer,.stepper,#toast,#welcome,.modal-bg,.menu{display:none!important}
+  #app{height:auto;display:block}
+  main{position:static;margin:0}
+  .view{position:static;display:none!important;overflow:visible}
+  #v-plan{display:block!important}
+  .page{padding:0;max-width:none}
+  .doc{background:#fff;border:0;color:#111;padding:0}
+  .doc::before{display:none}
+  .doc h1{color:#111}
+  .doc h3{color:#C0650F}
+  .doc .whyline,.muted,.mini,.tile .k,.tile .s,.tbl th{color:#555!important}
+  .tile,.who,.callout,.task{background:#fff!important;border-color:#ddd!important;color:#111}
+  .tbl td{border-color:#e5e5e5}
+  .tag-claude{background:#2B5B82;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .tag-you{background:#F5A447;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .planvis svg{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .task,.tbl tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<noscript><div style="padding:40px;font-family:sans-serif;color:#fff">Goal Tree needs JavaScript. Open this page in Safari, Chrome or Edge.</div></noscript>
+<div id="app">
+  <header class="top">
+    <div class="brand" id="brandBtn" title="About Goal Tree"><b>Ginger Up</b><span>Goal Tree</span></div>
+    <select class="treesel" id="treeSel" aria-label="Choose a goal tree"></select>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="hdr-right">
+      <span class="saved" id="saved"></span>
+      <button class="iconbtn" id="claudeBtn" title="Copy for Claude" aria-label="Copy for Claude"></button>
+      <button class="iconbtn" id="menuBtn" title="More" aria-label="More"></button>
+    </div>
+  </header>
+  <main>
+    <section class="view" id="v-build">
+      <div class="stepper" id="stepper"></div>
+      <div class="stepcol" id="stepcol"></div>
+      <div class="mapcol"><div class="mapwrap" id="buildMap"></div></div>
+    </section>
+    <section class="view" id="v-map"><div class="mapwrap" id="mainMap"></div></section>
+    <section class="view" id="v-sun"><div class="sunhost" id="sunHost"></div><aside class="sunside" id="sunSide"></aside></section>
+    <section class="view" id="v-board"></section>
+    <section class="view" id="v-week"></section>
+    <section class="view" id="v-plan"></section>
+  </main>
+</div>
+<aside id="drawer" aria-label="Task details"></aside>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="menu" id="menu"></div>
+<div id="toast"></div>
+<div id="welcome"></div>
+<input type="file" id="fileIn" accept=".json,application/json" class="hide">
+<script>
+(() => {
+'use strict';
+
+/* =========================================================
+   Core: utilities, state, tree model
+   ========================================================= */
+const KEY = 'goalTree.v1', WS_KEY = 'goalClarityWorkshop.v1', APP_V = 1;
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parseD = s => { if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null; const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const fmtD = s => { const d = parseD(s); return d ? DOW[d.getDay()] + ' ' + MON[d.getMonth()] + ' ' + d.getDate() : ''; };
+const shortD = s => { const d = parseD(s); return d ? MON[d.getMonth()] + ' ' + d.getDate() : ''; };
+const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const addDays = n => { const d = today0(); d.setDate(d.getDate() + n); return ymd(d); };
+const addBiz = n => { const d = today0(); let c = 0; while (c < n) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) c++; } return ymd(d); };
+const nextMonday = () => { const d = today0(); do { d.setDate(d.getDate() + 1); } while (d.getDay() !== 1); return d; };
+const fmtMin = m => { m = +m; if (!m) return ''; if (m < 60) return m + 'm'; if (m >= 480 && m % 480 === 0) return (m / 480) + (m === 480 ? ' day' : ' days'); const h = m / 60; return (Math.round(h * 10) / 10) + 'h'; };
+const hrs = m => { const h = (m || 0) / 60; return h < 1 ? Math.round(m || 0) + ' min' : (Math.round(h * 10) / 10) + ' h'; };
+const num = v => { const x = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isFinite(x) ? x : null; };
+const plural = (n, a, b) => n + ' ' + (n === 1 ? a : (b || a + 's'));
+
+const BRANCH = ['#F5A447','#6FA3D6','#3CC9A5','#A78BFA','#F47C7C','#B5D86A','#F2C14E','#5EC2E8'];
+const TAGS = {
+  claude: {label:'Claude does it', short:'Claude', cls:'tag-claude', color:'#6FA3D6'},
+  draft:  {label:'Claude drafts, you OK', short:'Claude drafts', cls:'tag-draft', color:'#F5A447'},
+  you:    {label:'You do it', short:'You', cls:'tag-you', color:'#F5A447'}
+};
+const STATUS = {todo:'Not planned', week:'This week', next:'Next', later:'Later', done:'Done'};
+const TIMES = [[15,'15m'],[30,'30m'],[60,'1h'],[120,'2h'],[240,'Half day'],[480,'Day']];
+
+const STEPS = [
+  {id:'goal',   title:'Goal',        q:'What do you want?'},
+  {id:'why',    title:'Why',         q:'What is it for?'},
+  {id:'score',  title:'Scoreboard',  q:'How will you know?'},
+  {id:'split',  title:'Split',       q:'What drives the number?'},
+  {id:'grow',   title:'Grow',        q:'How?'},
+  {id:'ready',  title:'Ready check', q:'Can you start it today?'},
+  {id:'tag',    title:'Tag',         q:'Who does it?'},
+  {id:'rank',   title:'Rank',        q:'What moves the number most?'},
+  {id:'commit', title:'Commit',      q:'Lock in this week'}
+];
+
+const VERBS = new Set(('add adjust agree analyze answer apply approve archive arrange ask assign attend audit automate back book brainstorm brief build buy calculate call cancel capture change chart check choose clean clear close coach collect compare compile complete confirm connect contact convert copy count create cut decide define delegate delete deliver demo deploy design discuss do document download draft draw drop dry edit email enable enroll estimate evaluate examine export file fill film finalize find finish fix follow forward gather generate get give go hire host identify import improve install interview introduce invite join keep label launch learn list load log look mail make map mark measure meet message migrate move negotiate note notify nudge open order organize outline pay phone pick pitch plan post practice prep prepare present price print prioritize prototype publish pull push put qualify quote rank rate reach read rebuild record recruit reduce refine refresh register rehearse remind remove rename renew repair replace reply report request research reserve resolve respond review revise rewrite run save scan schedule score screen script search segment select sell send set setup share ship shoot shortlist sign sketch sort source split start stop study submit summarize survey swap switch tag take talk teach tell test text thank track train transfer try turn update upgrade upload use validate verify visit walk watch write sweep pair walkthrough onboard cold warm stretch swim lift jog sleep eat cook block order sign hold grab lock fix join wrap line ping kick claim vet trim tidy cut finalize outline sit spend').split(' '));
+
+/* ---------- State ---------- */
+function defaults() { return {v: APP_V, trees: [], activeId: null, view: 'build', welcomed: false, ui: {boardBy: 'status', rankSort: 'tree'}}; }
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) { const s = JSON.parse(raw); if (s && Array.isArray(s.trees)) { const d = defaults(); return Object.assign(d, s, {ui: Object.assign(d.ui, s.ui || {})}); } }
+  } catch (e) {}
+  return defaults();
+}
+let S = load();
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); flashSaved(true); }
+    catch (e) { flashSaved(false); }
+  }, 250);
+}
+function flashSaved(ok) {
+  const el = $('#saved'); if (!el) return;
+  el.textContent = ok ? 'Saved' : 'Not saved';
+  el.style.color = ok ? '' : 'var(--bad)';
+  clearTimeout(flashSaved.t); flashSaved.t = setTimeout(() => { el.textContent = ''; }, 1600);
+}
+
+/* ---------- UI state (not saved) ---------- */
+const UI = {sel: null, drawer: null, tagFlow: null, sunFocus: null, undo: []};
+
+/* ---------- Tree model ---------- */
+function makeNode(text, parentId) {
+  return {id: uid(), parentId: parentId || null, children: [], text: text || '', mode: 'any',
+    owner: '', minutes: null, verbOk: null, tag: null, impact: 0, confidence: 0, effort: 0,
+    status: 'todo', due: '', ifWhen: '', ifDo: '', fails: '', fix: '', cfar: null, collapsed: false, note: ''};
+}
+function makeTree(goal) {
+  const r = makeNode(goal || '', null);
+  return {id: uid(), created: new Date().toISOString(), updated: null, step: 0, rootId: r.id, nodes: {[r.id]: r},
+    why: {text: '', chips: [], button: null, missing: ''},
+    score: {metric: '', unit: 'a month', now: '', target: '', by: '', guardrail: '', log: []},
+    split: {type: null, factors: []}, ideas: [], source: ''};
+}
+const T = () => S.trees.find(t => t.id === S.activeId) || null;
+const N = id => { const t = T(); return t ? t.nodes[id] : null; };
+const R = () => { const t = T(); return t ? t.nodes[t.rootId] : null; };
+const kids = n => n ? n.children.map(id => T().nodes[id]).filter(Boolean) : [];
+const isRoot = n => !!n && n.id === T().rootId;
+const isLeaf = n => !!n && !isRoot(n) && n.children.length === 0;
+function leaves() {
+  const t = T(); if (!t) return [];
+  const out = [];
+  const walk = id => { const n = t.nodes[id]; if (!n) return; if (!n.children.length && id !== t.rootId) out.push(n); n.children.forEach(walk); };
+  walk(t.rootId);
+  return out;
+}
+function allNodes() {
+  const t = T(); if (!t) return [];
+  const out = []; const walk = id => { const n = t.nodes[id]; if (!n) return; out.push(n); n.children.forEach(walk); }; walk(t.rootId); return out;
+}
+function addChild(pid, text) {
+  const t = T(), p = t.nodes[pid]; if (!p) return null;
+  const n = makeNode(text, pid);
+  t.nodes[n.id] = n; p.children.push(n.id); p.collapsed = false;
+  return n;
+}
+function removeNode(id) {
+  const t = T(), n = t.nodes[id]; if (!n || id === t.rootId) return;
+  const p = t.nodes[n.parentId]; if (p) p.children = p.children.filter(c => c !== id);
+  const kill = i => { const x = t.nodes[i]; if (!x) return; x.children.forEach(kill); delete t.nodes[i]; };
+  kill(id);
+  (t.split.factors || []).forEach(f => { if (f.nodeId && !t.nodes[f.nodeId]) f.nodeId = null; });
+  if (UI.sel && !t.nodes[UI.sel]) UI.sel = null;
+}
+function moveSibling(id, dir) {
+  const n = N(id); if (!n || !n.parentId) return;
+  const p = N(n.parentId), i = p.children.indexOf(id), j = i + dir;
+  if (j < 0 || j >= p.children.length) return;
+  p.children.splice(i, 1); p.children.splice(j, 0, id);
+}
+function depthOf(n) { let d = 0; const t = T(); while (n && n.parentId) { d++; n = t.nodes[n.parentId]; } return d; }
+function maxDepth() { let m = 0; allNodes().forEach(n => { m = Math.max(m, depthOf(n)); }); return m; }
+function branchOf(n) { const t = T(); if (!n || n.id === t.rootId) return null; while (n.parentId && n.parentId !== t.rootId) n = t.nodes[n.parentId]; return n; }
+function colorOf(n) { const t = T(); const b = branchOf(n); if (!b) return '#F5A447'; const i = t.nodes[t.rootId].children.indexOf(b.id); return BRANCH[(i < 0 ? 0 : i) % BRANCH.length]; }
+function pathOf(n) { const out = []; const t = T(); let x = n; while (x) { out.unshift(x); x = x.parentId ? t.nodes[x.parentId] : null; } return out; }
+function firstWord(s) { return (String(s || '').trim().toLowerCase().replace(/^[^a-z]+/, '').split(/[^a-z]/)[0] || ''); }
+function looksVerb(s) { const w = firstWord(s); return VERBS.has(w) || (w.length > 4 && w.startsWith('re') && VERBS.has(w.slice(2))); }
+function readyOf(n) {
+  const verb = n.verbOk === true || (n.verbOk !== false && looksVerb(n.text));
+  const owner = !!(n.owner && n.owner.trim());
+  const time = +n.minutes > 0;
+  return {verb, owner, time, ok: verb && owner && time};
+}
+const scoreOf = n => (n.impact && n.confidence && n.effort) ? Math.round(n.impact * n.confidence / n.effort * 10) / 10 : null;
+function weightOf(n) { if (!n.children.length) return Math.max(1, n.impact || 1); return kids(n).reduce((a, k) => a + weightOf(k), 0) || 1; }
+function progressOf(n) {
+  if (!n.children.length) return n.status === 'done' ? 1 : 0;
+  let w = 0, p = 0; kids(n).forEach(k => { const kw = weightOf(k); w += kw; p += kw * progressOf(k); });
+  return w ? p / w : 0;
+}
+function leafCount(n) { if (!n.children.length) return isRoot(n) ? 0 : 1; return kids(n).reduce((a, k) => a + leafCount(k), 0); }
+function doneCount(n) { if (!n.children.length) return n.status === 'done' ? 1 : 0; return kids(n).reduce((a, k) => a + doneCount(k), 0); }
+function metricNow(t) { const l = t.score.log; return (l && l.length) ? l[l.length - 1].value : t.score.now; }
+function metricPct(t) { const a = num(metricNow(t)), b = num(t.score.target); if (a == null || b == null || b <= 0) return null; return clamp(a / b, 0, 1); }
+function stats() {
+  const L = leaves();
+  const s = {leaves: L.length, ready: 0, tagged: 0, ranked: 0, week: 0, done: 0, by: {claude: 0, draft: 0, you: 0, none: 0}, min: {claude: 0, draft: 0, you: 0, none: 0}, branches: R() ? R().children.length : 0};
+  L.forEach(n => {
+    if (readyOf(n).ok) s.ready++;
+    if (n.tag) s.tagged++;
+    s.by[n.tag || 'none']++; s.min[n.tag || 'none'] += (+n.minutes || 0);
+    if (scoreOf(n) != null) s.ranked++;
+    if (n.status === 'week') s.week++;
+    if (n.status === 'done') s.done++;
+  });
+  return s;
+}
+function stepDone(i) {
+  const t = T(); if (!t) return false;
+  const s = stats();
+  switch (STEPS[i].id) {
+    case 'goal': return !!R().text.trim();
+    case 'why': return !!t.why.text.trim();
+    case 'score': return !!String(t.score.target).trim();
+    case 'split': return !!t.split.type;
+    case 'grow': return s.leaves >= 3 && maxDepth() >= 2;
+    case 'ready': return s.leaves > 0 && s.ready === s.leaves;
+    case 'tag': return s.leaves > 0 && s.tagged === s.leaves;
+    case 'rank': return s.leaves > 0 && s.ranked === s.leaves && (s.week + s.done) > 0;
+    case 'commit': { const w = leaves().filter(n => n.status === 'week'); return w.length > 0 && w.every(n => n.ifWhen.trim() && n.ifDo.trim()); }
+  }
+  return false;
+}
+function bottleneck() {
+  const t = T(); if (!t || !t.split.type || t.split.type === 'none') return null;
+  let best = null, bg = -Infinity;
+  t.split.factors.filter(f => f.label.trim()).forEach(f => {
+    const nw = num(f.now), nd = num(f.need);
+    if (nd == null || nd <= 0) return;
+    const g = t.split.type === 'product' ? (nw && nw > 0 ? nd / nw : 99) : (nd - (nw || 0)) / nd;
+    if (g > bg) { bg = g; best = f; }
+  });
+  if (!best) return null;
+  if (t.split.type === 'product' ? bg <= 1 : bg <= 0) return null;
+  return best;
+}
+function topRanked(k) {
+  return leaves().filter(n => n.status !== 'done' && scoreOf(n) != null).sort((a, b) => scoreOf(b) - scoreOf(a)).slice(0, k);
+}
+function touchTree() { const t = T(); if (t) t.updated = new Date().toISOString(); save(); }
+function pushUndo(label) {
+  const t = T(); if (!t) return;
+  UI.undo.push({id: t.id, snap: JSON.stringify(t), label});
+  if (UI.undo.length > 25) UI.undo.shift();
+}
+function undo() {
+  const u = UI.undo.pop(); if (!u) { toast('Nothing to undo'); return; }
+  const i = S.trees.findIndex(t => t.id === u.id);
+  const restored = JSON.parse(u.snap);
+  if (i >= 0) S.trees[i] = restored; else S.trees.push(restored);
+  S.activeId = restored.id; UI.sel = null;
+  save(); rerender(); toast('Undone');
+}
+
+/* ---------- Text wrapping (canvas measure) ---------- */
+const CV = document.createElement('canvas').getContext('2d');
+function textW(s, font) { CV.font = font; return CV.measureText(s).width; }
+function wrap(s, maxW, font, maxLines) {
+  CV.font = font;
+  const words = String(s || '').trim().split(/\s+/).filter(Boolean);
+  const lines = []; let cur = '';
+  for (const w0 of words) {
+    let w = w0;
+    const test = cur ? cur + ' ' + w : w;
+    if (CV.measureText(test).width <= maxW) { cur = test; continue; }
+    if (cur) lines.push(cur);
+    cur = w;
+    while (CV.measureText(cur).width > maxW && cur.length > 1) {
+      let k = cur.length; while (k > 1 && CV.measureText(cur.slice(0, k)).width > maxW) k--;
+      lines.push(cur.slice(0, k)); cur = cur.slice(k);
+    }
+  }
+  if (cur) lines.push(cur);
+  if (maxLines && lines.length > maxLines) {
+    const keep = lines.slice(0, maxLines); let last = keep[maxLines - 1];
+    while (last.length > 1 && CV.measureText(last + '…').width > maxW) last = last.slice(0, -1);
+    keep[maxLines - 1] = last.replace(/\s+$/, '') + '…';
+    return keep;
+  }
+  return lines.length ? lines : [''];
+}
+
+/* ---------- Icons ---------- */
+const ic = (p, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I = {
+  build: ic('<path d="M4 20h4v-4h4v-4h4V8h4"/><path d="M20 4v4h-4"/>'),
+  map: ic('<rect x="2.5" y="9" width="6" height="6" rx="1.5"/><rect x="15.5" y="3" width="6" height="6" rx="1.5"/><rect x="15.5" y="15" width="6" height="6" rx="1.5"/><path d="M8.5 12H12M12 6v12M12 6h3.5M12 18h3.5"/>'),
+  sun: ic('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5" stroke-dasharray="7 2.6"/><circle cx="12" cy="12" r="10" stroke-dasharray="10 3"/>'),
+  board: ic('<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/>'),
+  week: ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15.5l2.3 2.3 4.7-4.6"/>'),
+  plan: ic('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'),
+  claude: ic('<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'),
+  more: ic('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'),
+  fit: ic('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+  plus: ic('<path d="M12 5v14M5 12h14"/>'),
+  minus: ic('<path d="M5 12h14"/>'),
+  layout: ic('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M9 12h12"/>'),
+  x: ic('<path d="M6 6l12 12M18 6L6 18"/>'),
+  check: ic('<path d="M5 12.5l4.2 4.2L19 7"/>', 16),
+  up: ic('<path d="M12 19V5M6 11l6-6 6 6"/>', 16),
+  down: ic('<path d="M12 5v14M6 13l6 6 6-6"/>', 16),
+  trash: ic('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', 16),
+  shield: ic('<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>', 16),
+  copy: ic('<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>', 16),
+  dl: ic('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', 16),
+  cal: ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 16),
+  print: ic('<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>', 16),
+  blank: ic('<path d="M12 5v14M5 12h14"/>', 16),
+  flask: ic('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/>', 16),
+  funnel: ic('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>', 16),
+  run: ic('<circle cx="14" cy="4.5" r="2"/><path d="M6 20l3-5 3 2 1-5 4 3M9 9l3-2 2 2"/>', 16),
+  door: ic('<path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H3"/>', 16),
+  star: '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>'
+};
+
+/* ---------- Toast ---------- */
+function toast(msg, action) {
+  const el = $('#toast');
+  el.innerHTML = '<span>' + esc(msg) + '</span>' + (action ? '<button class="linkbtn" id="toastAct">' + esc(action.label) + '</button>' : '');
+  el.classList.add('on');
+  if (action) $('#toastAct').onclick = () => { el.classList.remove('on'); action.fn(); };
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), action ? 5200 : 2200);
+}
+async function copyText(s) {
+  try { await navigator.clipboard.writeText(s); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+    ta.remove(); return ok;
+  }
+}
+function download(name, text, type) {
+  const blob = new Blob([text], {type: type || 'text/plain'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+const slug = s => String(s || 'goal-tree').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'goal-tree';
+
+/* ---------- Samples ---------- */
+function buildFromSpec(spec) {
+  const t = makeTree(spec.goal);
+  const r = t.nodes[t.rootId];
+  if (spec.why) Object.assign(t.why, spec.why);
+  if (spec.score) { Object.assign(t.score, spec.score); if (/^\+\d+$/.test(t.score.by || '')) t.score.by = addDays(parseInt(t.score.by.slice(1), 10)); t.score.log = (spec.score.log || []).slice(); }
+  if (spec.split) t.split = {type: spec.split.type, factors: (spec.split.factors || []).map(f => ({id: uid(), label: f[0], now: f[1] == null ? '' : String(f[1]), need: f[2] == null ? '' : String(f[2]), nodeId: null}))};
+  r.mode = spec.mode || 'any';
+  t.ideas = (spec.ideas || []).slice();
+  t.source = spec.source || 'sample';
+  const add = (pid, item) => {
+    const n = makeNode(item.t, pid);
+    t.nodes[n.id] = n; t.nodes[pid].children.push(n.id);
+    ['mode','owner','minutes','tag','impact','confidence','effort','status','ifWhen','ifDo','fails','fix','note','verbOk','cfar'].forEach(k => { if (item[k] !== undefined) n[k] = item[k]; });
+    if (item.due) n.due = /^\+\d+$/.test(item.due) ? addBiz(parseInt(item.due.slice(1), 10)) : item.due;
+    if (item.factor != null && t.split.factors[item.factor]) t.split.factors[item.factor].nodeId = n.id;
+    (item.k || []).forEach(c => add(n.id, c));
+  };
+  (spec.k || []).forEach(c => add(r.id, c));
+  t.step = spec.step || 0;
+  return t;
+}
+const SAMPLES = {
+  sales: {
+    goal: 'Book 8 sales calls a month by the end of the quarter', source: 'sample', step: 8,
+    why: {text: 'Grow revenue so the business doesn’t depend on one big client.', chips: ['More revenue', 'Security'], button: 'no', missing: 'Proof that the business can find its own customers.'},
+    score: {metric: 'Sales calls booked', unit: 'a month', now: '3', target: '8', by: '+90', guardrail: 'My outreach time stays under 30 minutes a day', log: []},
+    split: {type: 'sum', factors: [['Referrals', 2, 4], ['Partners', 0, 2], ['Cold email', 1, 2]]},
+    mode: 'any',
+    k: [
+      {t: 'Referrals', factor: 0, mode: 'any', k: [
+        {t: 'Ask people who know my work for one intro', mode: 'all', k: [
+          {t: 'List 20 people who know my work well', owner: 'You', minutes: 30, tag: 'you', impact: 3, confidence: 3, effort: 1, status: 'week', due: '+1', ifWhen: 'it’s Monday at 8:30 AM', ifDo: 'list 20 names before email', fails: 'I can’t think of 20 names', fix: 'go through my LinkedIn connections and old invoices'},
+          {t: 'Draft a short referral ask in my own words', owner: 'Claude', minutes: 15, tag: 'draft', impact: 2, confidence: 3, effort: 1, status: 'week', due: '+1', ifWhen: 'the list is done', ifDo: 'ask Claude for 3 versions and pick one', fails: 'it sounds like a template', fix: 'rewrite the first line myself'},
+          {t: 'Send 4 asks a day for a week', owner: 'You', minutes: 20, tag: 'you', impact: 3, confidence: 2, effort: 2, status: 'week', due: '+3', ifWhen: 'I open my laptop each morning', ifDo: 'send 4 asks before anything else', fails: 'I get busy with client work', fix: 'send them from my phone at lunch'}
+        ]},
+        {t: 'Thank everyone who refers and tell them how it went', owner: 'You', minutes: 15, tag: 'you', impact: 1, confidence: 3, effort: 1, status: 'later'}
+      ]},
+      {t: 'Partners', factor: 1, mode: 'any', k: [
+        {t: 'Research 10 partners who sell to the same buyers', owner: 'Claude', minutes: 45, tag: 'claude', impact: 2, confidence: 2, effort: 1, status: 'next'},
+        {t: 'Book a 20-minute intro with the best 3', owner: 'You', minutes: 30, tag: 'you', impact: 2, confidence: 2, effort: 2, status: 'next'}
+      ]},
+      {t: 'Cold email', factor: 2, mode: 'all', k: [
+        {t: 'Build a list of 50 owner-led companies in my niche', owner: 'Claude', minutes: 60, tag: 'claude', impact: 2, confidence: 2, effort: 2, status: 'next'},
+        {t: 'Write a 3-sentence first email', owner: 'Claude', minutes: 20, tag: 'draft', impact: 2, confidence: 2, effort: 1, status: 'later'},
+        {t: 'Send 10 a day on weekdays', owner: 'Claude', minutes: 15, tag: 'draft', impact: 2, confidence: 1, effort: 1, status: 'later'}
+      ]}
+    ]
+  },
+  run: {
+    goal: 'Run a half marathon by May', source: 'sample', step: 4,
+    why: {text: 'Feel strong again and prove I can finish what I start.', chips: ['Health', 'Growth'], button: 'no', missing: ''},
+    score: {metric: 'Longest run (miles)', unit: 'total', now: '3', target: '13.1', by: '+160', guardrail: 'No more than 4 runs a week', log: []},
+    split: {type: 'none', factors: []},
+    mode: 'all',
+    k: [
+      {t: 'Commit to the race', mode: 'all', k: [
+        {t: 'Sign up for a spring half marathon', owner: 'You', minutes: 15, tag: 'you', impact: 3, confidence: 3, effort: 1},
+        {t: 'Tell two friends the date', owner: 'You', minutes: 10, tag: 'you', impact: 1, confidence: 2, effort: 1}
+      ]},
+      {t: 'Build the base', mode: 'all', k: [
+        {t: 'Find a 16-week beginner plan', owner: 'Claude', minutes: 15, tag: 'claude', impact: 2, confidence: 3, effort: 1},
+        {t: 'Block 4 runs a week on my calendar', owner: 'You', minutes: 15, tag: 'you', impact: 3, confidence: 2, effort: 1},
+        {t: 'Add one mile to the long run each week'}
+      ]},
+      {t: 'Stay healthy', mode: 'any', k: [
+        {t: 'Buy fitted running shoes', owner: 'You', minutes: 60, tag: 'you'},
+        {t: 'Book a physio check before week 6'}
+      ]}
+    ]
+  }
+};
+
+/* =========================================================
+   Tree map (SVG) and sunburst
+   ========================================================= */
+const NFONT = '600 13px Inter, system-ui, sans-serif';
+const RFONT = '700 15px Syne, Inter, system-ui, sans-serif';
+const CFONT = '700 10.5px Inter, system-ui, sans-serif';
+const SFONT = '500 11.5px Inter, system-ui, sans-serif';
+const LFONT = '600 11px Inter, system-ui, sans-serif';
+const NW = 236, RW = 284, HG = 76, VG = 16;
+function trunc(s, maxW, font) {
+  s = String(s || ''); if (textW(s, font) <= maxW) return s;
+  while (s.length > 1 && textW(s + '…', font) > maxW) s = s.slice(0, -1);
+  return s.replace(/\s+$/, '') + '…';
+}
+
+class MapView {
+  constructor(host, opts = {}) {
+    this.host = host; this.opts = opts; this.k = 1; this.tx = 40; this.ty = 40;
+    this.seen = new Set(); this.first = true; this.needFit = true; this.forced = null;
+    this.hl = null; this.rankScale = false; this.showHow = !!opts.showHow; this.hint = '';
+    this.p = 'm' + uid();
+    host.innerHTML = `<svg class="mapsvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Goal tree map">
+      <defs>
+        <filter id="${this.p}g" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="6" result="b"/><feFlood flood-color="#F5A447" flood-opacity=".55" result="c"/><feComposite in="c" in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <linearGradient id="${this.p}rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f3d5c"/><stop offset="1" stop-color="#161b24"/></linearGradient>
+      </defs><g class="vp" style="transform-origin:0 0"></g></svg>
+      <div class="maptools">
+        <button class="iconbtn" data-t="layout" title="Switch layout" aria-label="Switch layout">${I.layout}</button>
+        <button class="iconbtn" data-t="out" title="Zoom out" aria-label="Zoom out">${I.minus}</button>
+        <button class="iconbtn" data-t="in" title="Zoom in" aria-label="Zoom in">${I.plus}</button>
+        <button class="iconbtn" data-t="fit" title="Fit to screen" aria-label="Fit to screen">${I.fit}</button>
+      </div>
+      <div class="legend"></div><div class="maphint hide"></div>`;
+    this.svg = host.querySelector('svg'); this.vp = host.querySelector('.vp');
+    this.bind();
+  }
+  layoutMode() { return this.forced || ((this.host.clientWidth && this.host.clientWidth < 700) ? 'v' : 'h'); }
+  measure(n, w) {
+    const r = isRoot(n), leaf = isLeaf(n);
+    const ringW = r ? 56 : 0, font = r ? RFONT : NFONT, lh = r ? 19 : 17;
+    const lines = wrap(n.text || (r ? 'Your goal' : 'New idea'), w - 24 - ringW, font, 4);
+    let h = 14 + lines.length * lh;
+    if (r) { h += 24; h = Math.max(h, 80); }
+    else if (leaf) h += 31;
+    else h += 28;
+    return {w, h: Math.ceil(h), lines, lh, ringW};
+  }
+  compute() {
+    const t = T(), mode = this.layoutMode(), pos = {};
+    const vis = n => n.collapsed ? [] : kids(n);
+    if (mode === 'h') {
+      const place = (id, depth, y0) => {
+        const n = t.nodes[id], w = depth === 0 ? RW : NW, m = this.measure(n, w);
+        const x = depth === 0 ? 0 : RW + HG + (depth - 1) * (NW + HG);
+        const ks = vis(n);
+        if (!ks.length) { pos[id] = Object.assign({x, y: y0, d: depth}, m); return y0 + m.h + VG; }
+        let y = y0; ks.forEach(k => { y = place(k.id, depth + 1, y); });
+        const a = pos[ks[0].id], b = pos[ks[ks.length - 1].id];
+        let cy = (a.y + b.y + b.h) / 2 - m.h / 2; if (cy < y0) cy = y0;
+        pos[id] = Object.assign({x, y: cy, d: depth}, m);
+        return Math.max(y, cy + m.h + VG);
+      };
+      place(t.rootId, 0, 0);
+    } else {
+      const W = Math.max(300, (this.host.clientWidth || 360) - 26), IND = 20;
+      let y = 0;
+      const walk = (id, depth) => {
+        const n = t.nodes[id], x = depth * IND;
+        const w = Math.max(200, Math.min(depth === 0 ? W : W - x, 600));
+        const m = this.measure(n, w);
+        pos[id] = Object.assign({x, y, d: depth}, m); y += m.h + 12;
+        vis(n).forEach(k => walk(k.id, depth + 1));
+      };
+      walk(t.rootId, 0);
+    }
+    let why = null;
+    if ((t.why.text || '').trim() && this.opts.why !== false) {
+      const rp = pos[t.rootId], w = rp.w;
+      const lines = wrap(t.why.text, w - 24, '500 12.5px Inter, system-ui, sans-serif', 3);
+      const h = 30 + lines.length * 16;
+      if (mode === 'v') { Object.values(pos).forEach(p => { p.y += h + 24; }); why = {x: rp.x, y: 0, w, h, lines}; }
+      else why = {x: rp.x, y: rp.y - h - 32, w, h, lines};
+    }
+    return {pos, mode, why};
+  }
+  render() {
+    const t = T();
+    if (!t) { this.vp.innerHTML = ''; return; }
+    if (!this.host.clientWidth) { this.dirty = true; return; }
+    this.dirty = false;
+    const L = this.compute(); this.L = L;
+    const {pos, mode, why} = L;
+    const ids = Object.keys(pos), first = this.first;
+    const enter = new Set(ids.filter(id => !this.seen.has(id)));
+    this.top3 = new Set(topRanked(3).map(n => n.id));
+    let links = '', nodes = '';
+    ids.forEach(id => {
+      const n = t.nodes[id]; if (!n.parentId || !pos[n.parentId]) return;
+      const p = pos[n.parentId], c = pos[id], par = t.nodes[n.parentId];
+      let d;
+      if (mode === 'h') { const x1 = p.x + p.w, y1 = p.y + p.h / 2, x2 = c.x, y2 = c.y + c.h / 2, mx = (x1 + x2) / 2; d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`; }
+      else { const x0 = p.x + 11, y0 = p.y + p.h, ym = c.y + Math.min(22, c.h / 2); d = `M${x0},${y0} L${x0},${ym - 8} Q${x0},${ym} ${x0 + 8},${ym} L${c.x},${ym}`; }
+      const dim = this.hl && this.hl(n).includes('dim') ? ' dim' : '';
+      links += `<path class="link${par.mode === 'any' ? ' any' : ''}${enter.has(id) && !first ? ' enter' : ''}${dim}" d="${d}" stroke="${colorOf(n)}"/>`;
+    });
+    let i = 0;
+    ids.forEach(id => {
+      const en = enter.has(id);
+      const delay = en && first ? Math.min(1100, pos[id].d * 120 + (i++ % 14) * 14) : 0;
+      nodes += this.nodeSVG(t.nodes[id], pos[id], en, delay);
+    });
+    this.vp.innerHTML = links + (why ? this.whySVG(why, pos[t.rootId]) : '') + nodes;
+    this.seen = new Set(ids); this.first = false;
+    this.svg.classList.toggle('showhow', !!this.showHow);
+    this.renderLegend();
+    const hint = this.host.querySelector('.maphint');
+    hint.textContent = this.hint || ''; hint.classList.toggle('hide', !this.hint);
+    if (this.needFit) this.fit(false); else this.apply(false);
+  }
+  nodeSVG(n, p, enter, delay) {
+    const t = T(), r = isRoot(n), leaf = isLeaf(n), col = r ? '#F5A447' : colorOf(n);
+    const extra = this.hl ? this.hl(n) : '';
+    const cls = ['node']; if (r) cls.push('root'); if (leaf) cls.push('leaf');
+    if (leaf && !readyOf(n).ok) cls.push('notready');
+    if (n.status === 'done') cls.push('done');
+    if (UI.sel === n.id) cls.push('sel');
+    if (extra) cls.push(extra);
+    const glow = (extra.includes('glow') || UI.sel === n.id) ? ` filter="url(#${this.p}g)"` : '';
+    let sc = 1; if (this.rankScale && leaf && n.impact) sc = 0.9 + 0.07 * n.impact;
+    const style = (sc !== 1 ? `transform:scale(${sc});` : '') + (enter && delay ? `animation-delay:${delay}ms;` : '');
+    let s = `<g class="${cls.join(' ')}" data-id="${n.id}" transform="translate(${p.x},${p.y})"><g class="inner${enter ? ' enter' : ''}" style="${style}">`;
+    s += `<rect class="box" width="${p.w}" height="${p.h}" rx="${r ? 16 : 12}" style="stroke:${col}${r ? `;fill:url(#${this.p}rg)` : ''}"${glow}/>`;
+    if (!r) s += `<rect x="1" y="${p.h / 2 - 9}" width="3" height="18" rx="1.5" fill="${col}"/>`;
+    const tx = 12 + p.ringW;
+    s += `<text class="t" x="${tx}" y="${14 + p.lh - 4}">` + p.lines.map((l, i) => `<tspan x="${tx}" dy="${i ? p.lh : 0}">${esc(l)}</tspan>`).join('') + '</text>';
+    if (r) {
+      const pct = metricPct(t), prog = progressOf(n), val = pct != null ? pct : prog;
+      const cx = 12 + 23, cy = 14 + 24, rr = 19, C = 2 * Math.PI * rr;
+      s += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="#2a3140" stroke-width="5"/>`;
+      if (val > 0.001) s += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${pct != null ? '#F5A447' : '#3CC9A5'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(val * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>`;
+      s += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" class="ct" style="fill:#F8FAFC;font-size:11px">${Math.round(val * 100)}%</text>`;
+      const sc_ = t.score;
+      const ml = sc_.target ? `${sc_.metric ? sc_.metric + ': ' : ''}${metricNow(t) || 0} of ${sc_.target}${sc_.unit && sc_.unit !== 'total' ? ' ' + sc_.unit : ''}${sc_.by ? ', by ' + shortD(sc_.by) : ''}` : 'Scoreboard not set yet';
+      s += `<text class="sub" x="${tx}" y="${p.h - 13}">${esc(trunc(ml, p.w - tx - 12, SFONT))}</text>`;
+    } else if (leaf) {
+      let x = 12; const y = p.h - 26, lim = p.w - 40;
+      const chip = (label, fill, stroke, color) => {
+        const w = textW(label, CFONT) + 14; if (x + w > lim) return '';
+        const out = `<rect x="${x}" y="${y}" width="${w}" height="18" rx="9" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="1.3"` : ''}/><text class="ct" x="${x + w / 2}" y="${y + 12.6}" text-anchor="middle" fill="${color}">${esc(label)}</text>`;
+        x += w + 5; return out;
+      };
+      if (n.tag === 'claude') s += chip('Claude', '#2B5B82', null, '#fff');
+      else if (n.tag === 'draft') s += chip('Claude drafts', 'none', '#F5A447', '#FBB76A');
+      else if (n.tag === 'you') s += chip('You', '#F5A447', null, '#16110a');
+      else if (n.owner) s += chip(n.owner, '#232A36', null, '#B4BECC');
+      if (n.minutes) s += chip(fmtMin(n.minutes), '#232A36', null, '#B4BECC');
+      if (n.status === 'week') s += chip('This week', 'rgba(60,201,165,.15)', '#3CC9A5', '#3CC9A5');
+      else if (n.due && n.status !== 'done') s += chip(shortD(n.due), '#232A36', null, '#B4BECC');
+      if (n.impact) { for (let k = 0; k < 3; k++) s += `<circle cx="${p.w - 30 + k * 8}" cy="${y + 9}" r="2.8" fill="${k < n.impact ? col : '#353C4A'}"/>`; }
+      if (n.status === 'done') s += `<g transform="translate(${p.w - 20},${8})"><circle cx="6" cy="6" r="8" fill="#3CC9A5"/><path d="M2.4 6.2l2.4 2.4 4.8-4.8" stroke="#052b21" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      else if (this.top3.has(n.id)) s += `<g transform="translate(${p.w - 22},${3}) scale(.72)"><path d="${'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z'}" fill="#F5A447"/></g>`;
+      if (n.cfar && (n.cfar.chips || []).length) s += `<g transform="translate(${p.w - (n.status === 'done' || this.top3.has(n.id) ? 40 : 22)},${5}) scale(.62)"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" fill="none" stroke="#6FA3D6" stroke-width="2.4"/></g>`;
+    } else {
+      const lc = leafCount(n), dc = doneCount(n), pr = progressOf(n);
+      const lbl = `${n.mode === 'all' ? 'All of these' : 'Pick any'} · ${dc}/${lc} done`;
+      s += `<text class="sub" x="12" y="${p.h - 15}">${esc(lbl)}</text>`;
+      s += `<rect x="12" y="${p.h - 9}" width="${p.w - 24}" height="4" rx="2" fill="#2a3140"/><rect x="12" y="${p.h - 9}" width="${((p.w - 24) * pr).toFixed(1)}" height="4" rx="2" fill="${col}"/>`;
+    }
+    if (this.opts.how !== false) s += `<g class="howbtn" data-act="add" data-id="${n.id}" transform="translate(${p.w - 66},-11)"><rect width="62" height="22" rx="11"/><text x="31" y="15" text-anchor="middle">+ How?</text></g>`;
+    if (n.children.length) s += `<g class="tog" data-act="tog" data-id="${n.id}" transform="translate(${p.w},${p.h / 2})"><circle r="10"/><text y="3.6" text-anchor="middle">${n.collapsed ? '+' + leafCount(n) : '−'}</text></g>`;
+    return s + '</g></g>';
+  }
+  whySVG(why, rp) {
+    const x = why.x + why.w / 2;
+    let s = `<path d="M${x},${why.y + why.h} L${x},${rp.y}" stroke="#6FA3D6" stroke-width="1.6" stroke-dasharray="3 4" fill="none"/>`;
+    s += `<g class="whyb" data-act="why" style="cursor:pointer"><rect class="box" x="${why.x}" y="${why.y}" width="${why.w}" height="${why.h}" rx="12"/><text class="k" x="${why.x + 12}" y="${why.y + 17}">WHY</text><text class="t" x="${why.x + 12}" y="${why.y + 34}">`
+      + why.lines.map((l, i) => `<tspan x="${why.x + 12}" dy="${i ? 16 : 0}">${esc(l)}</tspan>`).join('') + '</text></g>';
+    return s;
+  }
+  renderLegend() {
+    const el = this.host.querySelector('.legend');
+    if (this.opts.legend === false) { el.classList.add('hide'); return; }
+    const bs = kids(R()).slice(0, 8);
+    el.innerHTML = (bs.length ? `<div class="lg">${bs.map((b, i) => `<span><i class="bc" style="background:${BRANCH[i % BRANCH.length]}"></i>${esc(trunc(b.text || 'Branch', 140, '500 12px Inter'))}</span>`).join('')}</div>` : '')
+      + `<div class="lg" style="margin-top:${bs.length ? 6 : 0}px"><span><i class="sw dash"></i>Pick any</span><span><i class="sw"></i>All of these</span><span class="tagchip tag-claude">Claude</span><span class="tagchip tag-draft">Claude drafts</span><span class="tagchip tag-you">You</span></div>`;
+  }
+  apply(anim) {
+    this.vp.style.transition = anim ? 'transform .5s cubic-bezier(.2,.8,.2,1)' : 'none';
+    this.vp.style.transform = `translate(${this.tx}px,${this.ty}px) scale(${this.k})`;
+  }
+  fit(anim) {
+    if (!this.L) return;
+    const W = this.svg.clientWidth, H = this.svg.clientHeight;
+    if (!W || !H) { this.needFit = true; return; }
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    Object.values(this.L.pos).forEach(p => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x + p.w); y1 = Math.max(y1, p.y + p.h); });
+    if (this.L.why) y0 = Math.min(y0, this.L.why.y);
+    y0 -= 16; x1 += 14;
+    const bw = x1 - x0, bh = y1 - y0;
+    if (this.L.mode === 'v') { this.k = clamp(Math.min(1, (W - 20) / bw), 0.4, 1); this.tx = 10 - x0 * this.k; this.ty = 58 - y0 * this.k; }
+    else {
+      const k = Math.min((W - 60) / bw, (H - 120) / bh, 1.05);
+      if (k >= 0.6) { this.k = k; this.tx = (W - bw * k) / 2 - x0 * k; this.ty = Math.max(56, (H - bh * k) / 2) - y0 * k; }
+      else {
+        const rp = this.L.pos[T().rootId]; this.k = 0.72;
+        this.tx = bw * this.k < W - 40 ? (W - bw * this.k) / 2 - x0 * this.k : 30 - x0 * this.k;
+        this.ty = H / 2 - (rp.y + rp.h / 2) * this.k;
+      }
+    }
+    this.apply(anim); this.needFit = false;
+  }
+  zoomAt(f, cx, cy, anim) {
+    const k = clamp(this.k * f, 0.2, 2.5);
+    this.tx = cx - (cx - this.tx) * (k / this.k); this.ty = cy - (cy - this.ty) * (k / this.k); this.k = k; this.apply(anim);
+  }
+  reveal(id) {
+    if (!this.L || !this.L.pos[id]) return;
+    const p = this.L.pos[id], W = this.svg.clientWidth, H = this.svg.clientHeight;
+    const sx = p.x * this.k + this.tx, sy = p.y * this.k + this.ty, sw = p.w * this.k, sh = p.h * this.k;
+    if (sx < 10 || sy < 50 || sx + sw > W - 10 || sy + sh > H - 10) { this.tx += W / 2 - (sx + sw / 2); this.ty += H / 2 - (sy + sh / 2); this.apply(true); }
+  }
+  bind() {
+    const svg = this.svg; this.ptr = new Map(); this.moved = false;
+    svg.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      this.ptr.set(e.pointerId, {x: e.clientX, y: e.clientY});
+      if (this.ptr.size === 1) { this.moved = false; this.downAt = {x: e.clientX, y: e.clientY, tx: this.tx, ty: this.ty}; }
+      if (this.ptr.size === 2) {
+        const [a, b] = [...this.ptr.values()];
+        this.pinch = {d: Math.hypot(a.x - b.x, a.y - b.y) || 1, k: this.k, tx: this.tx, ty: this.ty, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2};
+        this.moved = true;
+      }
+    });
+    svg.addEventListener('pointermove', e => {
+      const p = this.ptr.get(e.pointerId); if (!p) return;
+      p.x = e.clientX; p.y = e.clientY;
+      if (this.ptr.size === 1 && this.downAt) {
+        const dx = e.clientX - this.downAt.x, dy = e.clientY - this.downAt.y;
+        if (!this.moved && Math.hypot(dx, dy) > 6) { this.moved = true; svg.classList.add('panning'); try { svg.setPointerCapture(e.pointerId); } catch (_) {} }
+        if (this.moved) { this.tx = this.downAt.tx + dx; this.ty = this.downAt.ty + dy; this.apply(false); }
+      } else if (this.ptr.size === 2 && this.pinch) {
+        const [a, b] = [...this.ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+        const rect = svg.getBoundingClientRect(), k = clamp(this.pinch.k * d / this.pinch.d, 0.2, 2.5);
+        const cx = this.pinch.cx - rect.left, cy = this.pinch.cy - rect.top;
+        this.tx = cx - (cx - this.pinch.tx) * (k / this.pinch.k); this.ty = cy - (cy - this.pinch.ty) * (k / this.pinch.k); this.k = k; this.apply(false);
+      }
+    });
+    const up = e => { this.ptr.delete(e.pointerId); if (this.ptr.size < 2) this.pinch = null; if (!this.ptr.size) { this.downAt = null; svg.classList.remove('panning'); } };
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+    svg.addEventListener('click', e => {
+      if (this.moved) { this.moved = false; return; }
+      const a = e.target.closest('[data-act]'), g = e.target.closest('g.node');
+      if (a) {
+        const id = a.dataset.id, act = a.dataset.act;
+        if (act === 'tog') { const n = N(id); if (n) { n.collapsed = !n.collapsed; touchTree(); this.render(); } }
+        else if (act === 'add') (this.opts.onAdd || onMapAdd)(id, this);
+        else if (act === 'why') gotoStep(1);
+        return;
+      }
+      if (g) { (this.opts.onSelect || onMapSelect)(g.dataset.id, this); return; }
+      if (this.opts.onBg) this.opts.onBg();
+    });
+    svg.addEventListener('wheel', e => {
+      e.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      if (e.ctrlKey || e.metaKey) this.zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - rect.left, e.clientY - rect.top);
+      else { this.tx -= e.deltaX; this.ty -= e.deltaY; this.apply(false); }
+    }, {passive: false});
+    this.host.querySelector('.maptools').addEventListener('click', e => {
+      const b = e.target.closest('[data-t]'); if (!b) return;
+      const a = b.dataset.t, W = this.svg.clientWidth, H = this.svg.clientHeight;
+      if (a === 'fit') this.fit(true);
+      else if (a === 'in') this.zoomAt(1.25, W / 2, H / 2, true);
+      else if (a === 'out') this.zoomAt(0.8, W / 2, H / 2, true);
+      else if (a === 'layout') { this.forced = this.layoutMode() === 'h' ? 'v' : 'h'; this.needFit = true; this.render(); }
+    });
+  }
+}
+
+/* ---------- Sunburst ---------- */
+function arcPath(cx, cy, r1, r2, a0, a1) {
+  const P = (r, a) => (cx + r * Math.sin(a)).toFixed(2) + ',' + (cy - r * Math.cos(a)).toFixed(2);
+  const large = (a1 - a0) > Math.PI ? 1 : 0;
+  return `M${P(r2, a0)}A${r2},${r2} 0 ${large} 1 ${P(r2, a1)}L${P(r1, a1)}A${r1},${r1} 0 ${large} 0 ${P(r1, a0)}Z`;
+}
+function sunMarkup(fid, size, o = {}) {
+  const t = T(), f = t.nodes[fid] || t.nodes[t.rootId];
+  const c = size / 2, R0 = size / 2 - 6;
+  let md = 0; const dw = (n, d) => { md = Math.max(md, d); kids(n).forEach(k => dw(k, d + 1)); }; dw(f, 0);
+  md = clamp(md, 1, 5);
+  const r0 = Math.max(44, R0 * (md <= 2 ? 0.32 : md === 3 ? 0.27 : 0.23)), rw = (R0 - r0) / md;
+  let out = '';
+  const arcG = (n, a0, a1, r1, r2, d) => {
+    const pa = Math.min(0.014, (a1 - a0) * 0.1), A0 = a0 + pa / 2, A1 = a1 - pa / 2;
+    if (A1 <= A0) return '';
+    const ri = r1 + 1.2, ro = r2 - 1.2, col = colorOf(n), pr = progressOf(n), leaf = isLeaf(n), sel = o.sel === n.id;
+    let s = `<g class="arc" data-id="${n.id}"><title>${esc(n.text || 'Untitled')}${leaf && n.tag ? ' (' + TAGS[n.tag].short + ')' : ''}</title>`;
+    s += `<path class="bgp" d="${arcPath(c, c, ri, ro, A0, A1)}" fill="${col}" fill-opacity="${sel ? .6 : (.24 - Math.min(.1, d * .025)).toFixed(3)}"/>`;
+    if (pr > 0) s += `<path d="${arcPath(c, c, ri, ri + (ro - ri) * pr, A0, A1)}" fill="${col}" fill-opacity=".9" pointer-events="none"/>`;
+    if (leaf && n.tag) s += `<path d="${arcPath(c, c, ro - 3.5, ro, A0, A1)}" fill="${n.tag === 'claude' ? '#6FA3D6' : '#F5A447'}" fill-opacity="${n.tag === 'draft' ? .5 : 1}" pointer-events="none"/>`;
+    if (sel) s += `<path d="${arcPath(c, c, ri, ro, A0, A1)}" fill="none" stroke="#F8FAFC" stroke-width="2" pointer-events="none"/>`;
+    const am = (A0 + A1) / 2, rm = (ri + ro) / 2, arcLen = (A1 - A0) * rm, deg = am * 180 / Math.PI;
+    const x = (c + rm * Math.sin(am)).toFixed(1), y = (c - rm * Math.cos(am)).toFixed(1);
+    if (o.labels !== false && arcLen > 13 && ro - ri > 20) {
+      const sag = Math.max(3, (ro - ri) / 2 - 8), chord = Math.min(arcLen * .8, Math.sqrt(8 * rm * sag));
+      if (A1 - A0 > 0.5 && chord > 60) {
+        const rot = (deg > 90 && deg < 270) ? deg + 180 : deg;
+        const lines = wrap(n.text || '', chord, LFONT, (ro - ri) > 40 ? 2 : 1), lh = 13, off = -(lines.length - 1) * lh / 2;
+        s += `<text transform="translate(${x},${y}) rotate(${rot.toFixed(1)})" text-anchor="middle">` + lines.map((l, i) => `<tspan x="0" y="${(off + i * lh + 4).toFixed(1)}">${esc(l)}</tspan>`).join('') + '</text>';
+      } else {
+        const rot = deg <= 180 ? deg - 90 : deg + 90;
+        s += `<text transform="translate(${x},${y}) rotate(${rot.toFixed(1)})" text-anchor="middle" y="4">${esc(trunc(n.text || '', ro - ri - 10, LFONT))}</text>`;
+      }
+    }
+    return s + '</g>';
+  };
+  const go = (n, a0, a1, d) => {
+    if (d > 0) out += arcG(n, a0, a1, r0 + (d - 1) * rw, r0 + d * rw, d);
+    if (d >= md) return;
+    const ks = kids(n), tot = ks.reduce((s, k) => s + weightOf(k), 0) || 1; let a = a0;
+    ks.forEach(k => { const span = (a1 - a0) * weightOf(k) / tot; go(k, a, a + span, d + 1); a += span; });
+  };
+  go(f, 0, Math.PI * 2, 0);
+  const pr = progressOf(f), rr = r0 - 5, C = 2 * Math.PI * (rr - 5);
+  const fs = clamp(rr / 5.4, 10, 15), lines = wrap(f.text || 'Your goal', rr * 1.42, `700 ${fs}px Syne, Inter, sans-serif`, 3);
+  out += `<g class="center" data-id="${f.id}"><circle cx="${c}" cy="${c}" r="${rr}" fill="#15181E" stroke="#353C4A"/>`;
+  out += `<circle cx="${c}" cy="${c}" r="${rr - 5}" fill="none" stroke="#232A36" stroke-width="4"/>${pr > 0.001 ? `<circle cx="${c}" cy="${c}" r="${rr - 5}" fill="none" stroke="#3CC9A5" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(pr * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${c} ${c})"/>` : ''}`;
+  const top = c - (lines.length * fs * 1.15) / 2 - 4;
+  out += `<text text-anchor="middle" style="font:700 ${fs}px Syne,Inter,sans-serif;fill:#F8FAFC">` + lines.map((l, i) => `<tspan x="${c}" y="${(top + (i + 1) * fs * 1.15).toFixed(1)}">${esc(l)}</tspan>`).join('') + '</text>';
+  out += `<text x="${c}" y="${(top + lines.length * fs * 1.15 + 17).toFixed(1)}" text-anchor="middle" style="font:700 11.5px Inter,sans-serif;fill:#3CC9A5">${Math.round(pr * 100)}% done</text>`;
+  if (f.parentId && o.interactive) out += `<text x="${c}" y="${(c + rr - 12).toFixed(1)}" text-anchor="middle" style="font:600 10px Inter,sans-serif;fill:#8A96A8">Tap to zoom out</text>`;
+  out += '</g>';
+  return out;
+}
+class SunView {
+  constructor(host, side) {
+    this.host = host; this.side = side; this.focus = null; this.sel = null; this.anim = false;
+    host.innerHTML = '<svg class="sunsvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Goal sunburst"></svg>';
+    this.svg = host.querySelector('svg');
+    this.svg.addEventListener('click', e => {
+      const a = e.target.closest('[data-id]'); const t = T(); if (!a || !t) return;
+      const id = a.dataset.id;
+      if (a.classList.contains('center')) { const f = N(this.focus || t.rootId); if (f && f.parentId) { this.sel = f.id; this.focus = f.parentId === t.rootId ? null : f.parentId; this.anim = true; this.render(); } return; }
+      this.sel = id; const n = N(id);
+      if (n && n.children.length) { this.focus = id; this.anim = true; }
+      this.render();
+    });
+    side.addEventListener('click', e => {
+      const b = e.target.closest('[data-sun]'); if (!b) return;
+      const act = b.dataset.sun, id = b.dataset.id;
+      if (act === 'crumb') { this.focus = (id === T().rootId) ? null : id; this.sel = id; this.anim = true; this.render(); }
+      else if (act === 'open') openDrawer(id);
+      else if (act === 'zoom') { this.focus = id; this.anim = true; this.render(); }
+      else if (act === 'branch') { this.sel = id; this.focus = N(id).children.length ? id : null; this.anim = true; this.render(); }
+    });
+  }
+  render() {
+    const t = T(); if (!t) return;
+    const W = this.host.clientWidth, H = this.host.clientHeight;
+    if (!W || !H) { this.dirty = true; return; }
+    this.dirty = false;
+    if (this.focus && !t.nodes[this.focus]) this.focus = null;
+    if (this.sel && !t.nodes[this.sel]) this.sel = null;
+    const size = Math.max(260, Math.min(W, H) - 24);
+    this.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    this.svg.innerHTML = `<g transform="translate(${((W - size) / 2).toFixed(1)},${((H - size) / 2).toFixed(1)})"><g class="${this.anim ? 'zoomin' : ''}" style="transform-origin:${size / 2}px ${size / 2}px">${sunMarkup(this.focus || t.rootId, size, {interactive: true, sel: this.sel})}</g></g>`;
+    this.anim = false;
+    this.renderSide();
+  }
+  renderSide() {
+    const t = T(), r = R(), n = N(this.sel) || N(this.focus) || r;
+    const crumbs = pathOf(N(this.focus) || r).map(x => `<button data-sun="crumb" data-id="${x.id}">${esc(trunc(x.text || 'Goal', 130, '500 12.5px Inter'))}</button>`).join(' / ');
+    const leaf = isLeaf(n), pr = progressOf(n), par = n.parentId ? N(n.parentId) : null;
+    const share = par ? Math.round(weightOf(n) / weightOf(par) * 100) : 100;
+    let h = `<div class="crumbs">${crumbs}</div><div class="eyebrow">${isRoot(n) ? 'Your goal' : leaf ? 'Task' : 'Branch'}</div><h3 style="font-size:20px;margin:6px 0 10px">${esc(n.text || 'Untitled')}</h3>`;
+    h += `<div class="chips" style="margin-bottom:12px">${leaf ? tagChip(n) : ''}${n.minutes ? `<span class="pill">${fmtMin(n.minutes)}</span>` : ''}${n.status !== 'todo' && leaf ? `<span class="pill">${STATUS[n.status]}</span>` : ''}${!isRoot(n) ? `<span class="pill">${share}% of its level</span>` : ''}</div>`;
+    h += `<div class="mini" style="margin-bottom:4px">${Math.round(pr * 100)}% done</div><div class="bar ok" style="margin-bottom:14px"><i style="width:${Math.round(pr * 100)}%"></i></div>`;
+    h += `<div class="row" style="flex-wrap:wrap">${!isRoot(n) ? `<button class="btn sm" data-sun="open" data-id="${n.id}">Open details</button>` : ''}${n.children.length && n.id !== this.focus ? `<button class="btn ghost sm" data-sun="zoom" data-id="${n.id}">Zoom in</button>` : ''}</div>`;
+    h += '<hr class="sep"><div class="lbl">Branches</div>';
+    h += kids(r).map((b, i) => { const p = Math.round(progressOf(b) * 100); return `<button data-sun="branch" data-id="${b.id}" style="display:block;width:100%;text-align:left;background:none;border:0;padding:6px 0;cursor:pointer"><div class="row" style="justify-content:space-between;font-size:13.5px"><span><i class="bc" style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${BRANCH[i % BRANCH.length]};margin-right:7px"></i>${esc(b.text || 'Branch')}</span><span class="muted">${p}%</span></div><div class="bar" style="height:5px;margin-top:5px"><i style="width:${p}%;background:${BRANCH[i % BRANCH.length]}"></i></div></button>`; }).join('') || '<div class="mini">No branches yet. Build them in step 5.</div>';
+    h += '<hr class="sep"><div class="mini" style="line-height:1.6">Slice size shows impact. The solid fill shows what’s done. The thin outer edge shows who does it: blue for Claude, ginger for you. Tap a slice to zoom in, tap the center to zoom out.</div>';
+    this.side.innerHTML = h;
+  }
+}
+function tagChip(n) {
+  if (!n.tag) return '<span class="tagchip tag-none">Not tagged</span>';
+  return `<span class="tagchip ${TAGS[n.tag].cls}">${TAGS[n.tag].short}</span>`;
+}
+
+/* =========================================================
+   Build view: the 9-step guided flow
+   ========================================================= */
+const WHY_CHIPS = ['More revenue', 'More time or freedom', 'Less stress', 'Security', 'Growth', 'Recognition', 'Helping people', 'Learning', 'Health'];
+const GUARD_CHIPS = ['My time on it stays under 30 minutes a day', 'Quality stays where it is', 'Spend stays under budget', 'Nothing goes out I’d call weak', 'No more than 4 runs a week'];
+const TAGQ = [
+  {q: 'Will it take more than about an hour?'},
+  {q: 'Does it send, publish or change something a customer or prospect sees?', yes: 'draft', why: 'Anything a customer sees gets your OK before it goes out.'},
+  {q: 'Does it change a setup other people rely on, like stages, scoring, routing or pay?', yes: 'you', why: 'Shared setups need your call. Claude can prep the analysis.'},
+  {q: 'Does it need a relationship, a live conversation or a judgment call?', yes: 'you', why: 'People and judgment calls stay with you.'},
+  {q: 'Is it repeatable and easy to check, and can Claude reach what it needs?', yes: 'claude', no: 'you', why: 'Structured, easy to check and within reach. A good fit for Claude.', whyNo: 'Claude can’t reach it or check it well yet, so it stays with you for now.'}
+];
+const lcFirst = s => s ? s.charAt(0).toLowerCase() + s.slice(1) : '';
+function setPath(obj, path, val) { const ks = path.split('.'); let o = obj; for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = val; }
+const curStep = () => { const t = T(); return t ? clamp(t.step || 0, 0, STEPS.length - 1) : 0; };
+
+function ringSVG(p, size, color, label, sub) {
+  const r = size / 2 - 7, c = size / 2, C = 2 * Math.PI * r, v = clamp(p || 0, 0, 1);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="flex:none"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#232A36" stroke-width="8"/>${v > 0.001 ? `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(v * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${c} ${c})" style="transition:stroke-dasharray .6s"/>` : ''}<text x="${c}" y="${c + (sub ? 2 : 6)}" text-anchor="middle" style="font:800 ${Math.round(size / 4.8)}px Inter,sans-serif;fill:#F8FAFC">${esc(label)}</text>${sub ? `<text x="${c}" y="${c + 17}" text-anchor="middle" style="font:600 10.5px Inter,sans-serif;fill:#8A96A8">${esc(sub)}</text>` : ''}</svg>`;
+}
+function donutSVG(by, size = 92) {
+  const tot = by.claude + by.draft + by.you + by.none;
+  const r = size / 2 - 9, c = size / 2, C = 2 * Math.PI * r; let off = 0;
+  const seg = (v, col, op) => { if (!v || !tot) return ''; const len = v / tot * C; const s = `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${col}" stroke-width="13" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${c} ${c})" stroke-opacity="${op || 1}"/>`; off += len; return s; };
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="flex:none"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#232A36" stroke-width="13"/>${seg(by.claude, '#2B5B82')}${seg(by.draft, '#F5A447', .5)}${seg(by.you, '#F5A447')}<text x="${c}" y="${c + 5}" text-anchor="middle" style="font:800 15px Inter,sans-serif;fill:#F8FAFC">${by.claude + by.draft}/${tot}</text></svg>`;
+}
+function progressLine(a, b, label) {
+  const pct = b ? Math.round(a / b * 100) : 0;
+  return `<div class="row" style="justify-content:space-between;margin-top:14px"><b id="progT">${a} of ${b} ${label}</b><span class="mini" id="progP">${pct}%</span></div><div class="bar ok" style="margin-top:6px"><i id="progB" style="width:${pct}%"></i></div>`;
+}
+function emptyStep(msg, idx) { return `<div class="empty" style="margin-top:14px">${msg}<div style="margin-top:12px"><button class="btn sm" data-a="goStep" data-v="${idx}">Go to ${STEPS[idx].title}</button></div></div>`; }
+function starter(id, icon, title, sub, disabled) { return `<button class="starter" data-a="starter" data-v="${id}"${disabled ? ' disabled' : ''}><span class="ic">${icon}</span><b>${title}</b><span>${sub}</span></button>`; }
+
+/* ---------- Coaches ---------- */
+function goalCoach() {
+  const el = $('#coach'); if (!el) return;
+  const s = (R().text || '').trim(); let cls = '', msg;
+  if (!s) msg = 'Type a goal, tap an example, or start from one of the cards above.';
+  else if (/\btry\b/i.test(s)) { cls = 'warn'; msg = '<b>Drop "try."</b> Write it as if it will happen.'; }
+  else if (/^(send|call|post|email|write|make|do|update|create|build|set up|launch)\b/i.test(s) && !/\d/.test(s)) msg = '<b>This sounds like a task.</b> What result do you want from it? Put that here, and the task goes lower in the tree.';
+  else if (!/\d/.test(s)) msg = '<b>Add a number</b> so you’ll know when you’ve hit it, like "8 calls a month."';
+  else if (!/\b(by|before|within|this|next|end|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|q[1-4]|week|month|year|quarter|20\d\d)/i.test(s)) msg = 'Good. <b>Add a deadline</b> if there is one. You can also set it on the scoreboard.';
+  else { cls = 'good'; msg = '<b>Clear result with a number.</b> Next, ask why it matters.'; }
+  el.className = 'coach ' + cls; el.innerHTML = msg;
+}
+function scorePreview() {
+  const t = T(), s = t.score, el = $('#scorePrev'); if (!el) return;
+  const a = num(s.now), b = num(s.target), p = (a != null && b) ? clamp(a / b, 0, 1) : 0;
+  el.innerHTML = ringSVG(p, 92, '#F5A447', b ? Math.round(p * 100) + '%' : '?', b ? 'of target' : '') +
+    `<div><div style="font-family:Inter,sans-serif;font-weight:800;font-size:20px">${esc(s.now || '0')} <span class="muted">of</span> ${esc(s.target || '?')} <span class="muted" style="font-size:14px">${s.unit === 'total' ? '' : esc(s.unit)}</span></div><div class="mini">${esc(s.metric || 'Your number')}${s.by ? ' · by ' + fmtD(s.by) : ''}</div></div>`;
+  const c = $('#coach'); if (!c) return;
+  let cls = '', msg;
+  if (!s.metric.trim()) msg = '<b>Name the number.</b> Count a result, like calls booked, not effort, like hours worked.';
+  else if (!b) msg = '<b>Add a target</b> so the tree knows what "done" looks like.';
+  else if (!s.by) msg = '<b>Add a date.</b> A target without a date is a wish.';
+  else if (!s.guardrail.trim()) msg = 'Almost there. <b>Name one guardrail</b> so chasing the number doesn’t break something else.';
+  else { cls = 'good'; msg = '<b>Scoreboard set.</b> You’ll log this number once a week on the This week page.'; }
+  c.className = 'coach ' + cls; c.innerHTML = msg;
+}
+function factorBars() {
+  const t = T(), sp = t.split, el = $('#fbars'), c = $('#coach');
+  const bn = bottleneck();
+  if (el) el.innerHTML = sp.factors.filter(f => f.label.trim()).map(f => {
+    const a = num(f.now), b = num(f.need), p = (b && a != null) ? clamp(a / b, 0, 1) : 0, isB = bn && bn.id === f.id;
+    return `<div class="fbar${isB ? ' bn' : ''}"><div class="top"><b>${esc(f.label)}${isB ? ' · biggest gap' : ''}</b><span class="muted">${esc(f.now || 0)} of ${esc(f.need || '?')}</span></div><div class="bar"><i style="width:${Math.round(p * 100)}%"></i></div></div>`;
+  }).join('');
+  if (!c) return;
+  let cls = '', msg;
+  if (!sp.type) msg = 'Pick how your number breaks down. If you’re not sure, skip it. The tree still works.';
+  else if (sp.type === 'none') { cls = 'good'; msg = 'No formula. In the next step you’ll add the main ways to reach the goal as branches.'; }
+  else if (bn) { cls = 'good'; msg = `<b>Grow "${esc(bn.label)}" first.</b> It’s furthest from what you need, so work there moves the goal most.`; }
+  else msg = 'Enter <b>Now</b> and <b>Need</b> for each part to find the biggest gap. Leave a cell blank if you don’t know it yet.';
+  c.className = 'coach ' + cls; c.innerHTML = msg;
+}
+function growCoach() {
+  const el = $('#coach'); if (!el) return;
+  const t = T(), n = N(UI.sel) || R(), s = stats();
+  let cls = '', msg;
+  if (!R().children.length) msg = '<b>Start with 2-5 big ways</b> to reach your goal. They become your branches.';
+  else if (n.parentId === t.rootId && !n.children.length) msg = `<b>Is there more than one way to get "${esc(n.text)}"?</b> Add them here. If there is only one, it may be a task, not a branch.`;
+  else if (isLeaf(n) && !looksVerb(n.text)) msg = '<b>Keep asking how.</b> A branch is done when it ends in something you could start today, like "Send 4 asks a day."';
+  else if (isLeaf(n)) { cls = 'good'; msg = '<b>This looks like a task you could start.</b> Pick another box, or move on to the ready check.'; }
+  else msg = `${plural(s.branches, 'branch', 'branches')}, ${plural(s.leaves, 'task')}, ${maxDepth()} levels deep. Check that no two boxes say nearly the same thing.`;
+  el.className = 'coach ' + cls; el.innerHTML = msg;
+}
+function updateReadyRows() {
+  $$('#stepcol .lrow[data-row]').forEach(row => {
+    const n = N(row.dataset.row); if (!n) return; const r = readyOf(n);
+    row.classList.toggle('ok', r.ok);
+    const vb = row.querySelector('[data-a="verb"]');
+    if (vb) { vb.className = 'ck ' + (r.verb ? 'yes' : 'no'); vb.textContent = r.verb ? '✓ Starts with an action' : 'Starts with an action?'; }
+  });
+  const s = stats(), pct = s.leaves ? Math.round(s.ready / s.leaves * 100) : 0;
+  if ($('#progT')) { $('#progT').textContent = `${s.ready} of ${s.leaves} ready`; $('#progP').textContent = pct + '%'; $('#progB').style.width = pct + '%'; }
+}
+
+/* ---------- Step screens ---------- */
+const STEP_UI = {
+  goal: {
+    lead: () => 'Write the result you want, not the work it takes. The tree will hold the work.',
+    html: () => {
+      const t = T(), r = R(), fresh = !r.children.length && !t.why.text && !r.text;
+      const ws = workshopGoal();
+      let h = '';
+      if (fresh) h += `<div class="lbl" style="margin-top:16px">Start from</div><div class="starters">
+        ${starter('blank', I.blank, 'A blank goal', 'Type it below')}
+        ${starter('race', I.funnel, 'Your bottleneck', 'Find your weakest sales stage first')}
+        ${starter('workshop', I.door, 'Goal Clarity Workshop', ws ? esc(trunc(ws.goal, 170, '500 12.5px Inter')) : 'No workshop goal on this device', !ws)}
+        ${starter('sample-sales', I.flask, 'Sample: Sales calls', 'A finished business tree')}
+        ${starter('sample-run', I.run, 'Sample: Half marathon', 'A personal goal, half built')}
+      </div>`;
+      h += `<label class="field"><span>Your goal</span><textarea class="inp big" id="goalIn" data-k="root.text" rows="3" placeholder="For example: Book 8 sales calls a month by March 31">${esc(r.text)}</textarea></label>`;
+      h += '<div id="coach"></div>';
+      h += `<div class="lbl">Examples</div><div class="chips">${['Win 3 new clients by March 31', 'Book 8 sales calls a month by June', 'Cut proposal turnaround to 2 days this quarter', 'Run a half marathon by May', 'Save $10,000 by December'].map(x => `<button class="chip" data-a="goalEx" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+      h += '<details class="tip"><summary>Why start with the result?</summary>Activities like "do more outreach" make a list, not a plan. A result with a number tells you which branches matter and when you’re done. Everything you’ll do goes lower in the tree.</details>';
+      return h;
+    },
+    bind: () => goalCoach(),
+    live: () => goalCoach()
+  },
+  why: {
+    lead: () => 'Ask "why?" once before you ask "how?" It checks that you picked the right goal, and it often finds what you really care about.',
+    html: () => {
+      const w = T().why, g = (R().text || '').trim() || 'your goal';
+      let h = `<label class="field"><span>This goal matters because...</span><textarea class="inp" data-k="why.text" rows="3" placeholder="For example: So the business doesn't depend on one big client">${esc(w.text)}</textarea></label>`;
+      h += `<div class="chips">${WHY_CHIPS.map(c => `<button class="chip${w.chips.includes(c) ? ' on' : ''}" data-a="whyChip" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
+      h += `<div class="qcard"><div class="qn">The button test</div><div class="q">Picture a button that gives you ${w.text.trim() ? '"' + esc(w.text.trim().replace(/[.]$/, '')) + '"' : 'everything your "why" is about'} without ever reaching "${esc(g)}." Would you press it?</div>
+        <div class="qbtns"><button class="btn ${w.button === 'yes' ? '' : 'ghost'}" data-a="whyBtn" data-v="yes">Yes, I’d press it</button><button class="btn ${w.button === 'no' ? '' : 'ghost'}" data-a="whyBtn" data-v="no">No, I want the goal</button></div>`;
+      if (w.button === 'yes') h += `<div class="coach" style="margin-bottom:0">Then your real goal may sit one level up. You can make your "why" the goal, and today’s goal becomes one way to get there.<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-a="whySwap"${w.text.trim() ? '' : ' disabled'}>Make my why the goal</button><button class="btn ghost sm" data-a="whyBtn" data-v="no">Keep my goal</button></div></div>`;
+      if (w.button === 'no') h += `<label class="field" style="margin-bottom:0"><span>What would the button miss?</span><input class="inp" data-k="why.missing" value="${esc(w.missing)}" placeholder="For example: The proof that I can do it myself"></label><div class="mini" style="margin-top:6px">That’s part of why the goal matters. Keep it in mind as the tree grows.</div>`;
+      h += '</div><details class="tip"><summary>Where this comes from</summary>It’s the first move of goal factoring, a planning method from the Center for Applied Rationality. Asking "what is it for?" before "how do I get it?" catches goals that are really a means to something else.</details>';
+      return h;
+    }
+  },
+  score: {
+    lead: () => 'Pick one number that tells you the goal is working. You’ll check it once a week.',
+    html: () => {
+      const s = T().score;
+      let h = `<label class="field"><span>What you’ll count</span><input class="inp" data-k="score.metric" value="${esc(s.metric)}" placeholder="For example: Sales calls booked"></label>`;
+      h += `<div class="grid3"><label class="field" style="margin:0"><span>Now</span><input class="inp" inputmode="decimal" data-k="score.now" value="${esc(s.now)}" placeholder="3"></label><label class="field" style="margin:0"><span>Target</span><input class="inp" inputmode="decimal" data-k="score.target" value="${esc(s.target)}" placeholder="8"></label><label class="field" style="margin:0"><span>Per</span><select class="inp" data-k="score.unit">${['a week', 'a month', 'a quarter', 'a year', 'total'].map(u => `<option${s.unit === u ? ' selected' : ''}>${u}</option>`).join('')}</select></label></div>`;
+      h += `<label class="field"><span>By</span><input class="inp" type="date" data-k="score.by" value="${esc(s.by)}"></label>`;
+      h += '<div class="card" style="display:flex;gap:16px;align-items:center;margin:6px 0 4px" id="scorePrev"></div>';
+      h += `<label class="field"><span>Guardrail: what must not get worse</span><input class="inp" id="guardIn" data-k="score.guardrail" value="${esc(s.guardrail)}" placeholder="For example: My outreach time stays under 30 minutes a day"></label>`;
+      h += `<div class="chips">${GUARD_CHIPS.map(c => `<button class="chip" data-a="guard" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
+      h += '<div id="coach"></div><details class="tip"><summary>Why a guardrail?</summary>Chasing one number can quietly break something else, like quality, your hours or a relationship. Naming it up front keeps the plan honest.</details>';
+      return h;
+    },
+    bind: () => scorePreview(),
+    live: () => scorePreview()
+  },
+  split: {
+    lead: () => 'Break your number into the parts that add up or multiply to it. The weakest part is where the tree should grow first.',
+    html: () => {
+      const sp = T().split;
+      let h = `<div class="choice">
+        <button class="${sp.type === 'product' ? 'on' : ''}" data-a="splitType" data-v="product"><b>Multiply: a funnel</b><span>Conversations x share that become proposals x share that sign</span></button>
+        <button class="${sp.type === 'sum' ? 'on' : ''}" data-a="splitType" data-v="sum"><b>Add up: sources</b><span>Referrals + partners + cold outreach</span></button>
+        <button class="${sp.type === 'none' ? 'on' : ''}" data-a="splitType" data-v="none"><b>Skip it</b><span>No formula. I’ll add the main ways as branches next.</span></button></div>`;
+      if (sp.type === 'product' || sp.type === 'sum') {
+        h += '<div class="factor mini" style="margin-top:6px;font-weight:700"><span>Part</span><span>Now</span><span>Need</span><span></span></div>';
+        h += sp.factors.map(f => `<div class="factor"><input class="inp" data-fk="label" data-fid="${f.id}" value="${esc(f.label)}" placeholder="Part"><input class="inp" inputmode="decimal" data-fk="now" data-fid="${f.id}" value="${esc(f.now)}" placeholder="0"><input class="inp" inputmode="decimal" data-fk="need" data-fid="${f.id}" value="${esc(f.need)}" placeholder="?"><button class="iconbtn" style="width:30px;height:30px" data-a="delFactor" data-v="${f.id}" aria-label="Remove part">${I.x}</button></div>`).join('');
+        h += '<div class="row" style="margin:6px 0 14px;flex-wrap:wrap"><button class="btn ghost sm" data-a="addFactor">+ Add a part</button></div>';
+        h += '<div id="fbars"></div>';
+        h += `<button class="btn" data-a="putFactors" style="width:100%">${sp.factors.some(f => f.nodeId && N(f.nodeId)) ? 'Update the map' : 'Put these on the map'}</button>`;
+        h += `<div class="mini" style="margin-top:8px">${sp.type === 'product' ? 'Every part is needed, so these branches are "all of these."' : 'Any part can carry the number, so these branches are "pick any."'}</div>`;
+      }
+      h += '<div id="coach"></div><details class="tip"><summary>Rates and percents</summary>For a funnel, enter rates as plain numbers, like 30 for 30 percent. Each row is compared only with itself, so the units just have to match within a row.</details>';
+      return h;
+    },
+    bind: () => factorBars(),
+    live: () => factorBars()
+  },
+  grow: {
+    lead: () => 'Tap any box on the map and ask "how?" Add the ways to get it, then do the same for each of those. Stop when a branch ends in something you could start today.',
+    html: () => {
+      const t = T(); let n = N(UI.sel) || R(); UI.sel = n.id;
+      const col = isRoot(n) ? '#F5A447' : colorOf(n);
+      const path = pathOf(n).slice(0, -1).map(x => esc(trunc(x.text || 'Goal', 120, '500 12px Inter'))).join(' / ');
+      let h = `<div class="selcard" style="--c:${col}"><div class="path">${path || 'Your goal'}</div><div class="txt">${esc(n.text || 'Untitled')}</div></div>`;
+      h += `<div class="lbl">How? Add the ways to get it</div><div class="addrow"><input class="inp" id="growIn" placeholder="${isRoot(n) ? 'For example: Referrals' : 'One way to do this...'}" enterkeyhint="enter" autocomplete="off"><button class="btn" data-a="growAdd">Add</button></div>`;
+      if (n.children.length) {
+        h += `<div class="kidlist">${kids(n).map(k => `<div class="kid"><span class="grow" data-a="selNode" data-v="${k.id}">${esc(k.text || 'Untitled')}<span class="mini">${k.children.length ? ' · ' + plural(leafCount(k), 'task') : ''}</span></span><button data-a="selNode" data-v="${k.id}" title="Open this one" aria-label="Open">›</button><button data-a="delNode" data-v="${k.id}" title="Remove" aria-label="Remove">${I.x}</button></div>`).join('')}</div>`;
+        h += `<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin:6px 0"><span class="mini">These are...</span><div class="seg ginger"><button class="${n.mode === 'any' ? 'on' : ''}" data-a="mode" data-v="any">Options: pick any</button><button class="${n.mode === 'all' ? 'on' : ''}" data-a="mode" data-v="all">Steps: all of these</button></div></div>`;
+      }
+      h += `<div class="row" style="margin:10px 0;flex-wrap:wrap">${!isRoot(n) ? `<button class="btn ghost sm" data-a="selNode" data-v="${n.parentId}">${I.up} Up a level</button>` : ''}<button class="btn ghost sm" data-a="askIdeas">${I.claude} Ask Claude for ideas</button>${!isRoot(n) ? `<button class="btn ghost sm" data-a="openNode" data-v="${n.id}">Details</button>` : ''}</div>`;
+      h += '<div id="coach"></div>';
+      h += `<hr class="sep"><div class="lbl">Idea tray</div><div class="mini" style="margin-bottom:8px">Park ideas here, then tap one to add it under the selected box. You can paste a list from Claude, one idea per line.</div><div class="chips" style="margin-bottom:8px">${t.ideas.map((x, i) => `<span class="chip" data-a="useIdea" data-v="${i}">${esc(x)} <span class="x" data-a="delIdea" data-v="${i}" aria-label="Remove idea">×</span></span>`).join('') || '<span class="mini">Empty for now</span>'}</div><div class="addrow"><textarea class="inp" id="ideaIn" rows="2" placeholder="Paste or type ideas"></textarea><button class="btn ghost" data-a="addIdeas">Park</button></div>`;
+      return h;
+    },
+    bind: () => {
+      const inp = $('#growIn');
+      if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); ACT.growAdd(); } });
+      growCoach();
+    }
+  },
+  ready: {
+    lead: () => 'A task is ready when it starts with an action, has one owner and fits a time box. Fix the ones that don’t.',
+    html: () => {
+      const L = leaves(), s = stats();
+      if (!L.length) return emptyStep('No tasks yet. Grow the tree first.', 4);
+      let h = progressLine(s.ready, s.leaves, 'ready');
+      h += `<div class="row" style="margin:12px 0;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-a="ownerAll" data-v="You">Give unowned tasks to me</button><button class="btn ghost sm" data-a="hideReady">${UI.hideReady ? 'Show all tasks' : 'Hide ready tasks'}</button></div>`;
+      h += L.filter(n => !(UI.hideReady && readyOf(n).ok)).map(readyRow).join('') || '<div class="empty">Every task is ready.</div>';
+      return h;
+    },
+    live: () => updateReadyRows()
+  },
+  tag: {
+    lead: () => 'Up to five quick questions per task decide who does it. The first "yes" decides.',
+    html: () => {
+      const L = leaves(), s = stats();
+      if (!L.length) return emptyStep('No tasks yet. Grow the tree first.', 4);
+      let h = `<div class="donutrow">${donutSVG(s.by)}<div class="legendlist">${['claude', 'draft', 'you'].map(k => `<span><i style="${k === 'claude' ? 'background:#2B5B82' : k === 'draft' ? 'border:2px solid #F5A447' : 'background:#F5A447'}"></i>${TAGS[k].label}: <b>${s.by[k]}</b></span>`).join('')}<span><i style="background:#353C4A"></i>Not tagged yet: <b>${s.by.none}</b></span></div></div>`;
+      h += `<div class="mini">Claude does or drafts <b style="color:var(--text)">${s.by.claude + s.by.draft} of ${s.leaves}</b> tasks so far.</div>`;
+      let f = UI.tagFlow;
+      if (!f || !N(f.id) || !isLeaf(N(f.id))) { const nx = L.find(n => !n.tag) || L[0]; f = UI.tagFlow = newFlow(nx); }
+      h += tagCard(f);
+      h += '<hr class="sep"><div class="lbl">All tasks</div>' + L.map(n => `<div class="lrow" style="--c:${colorOf(n)};display:flex;align-items:center;gap:8px;padding:8px 10px${n.id === f.id ? ';border-color:var(--ginger)' : ''}" data-row="${n.id}"><span style="flex:1;font-size:13.5px;font-weight:600;cursor:pointer" data-a="tagPick" data-id="${n.id}">${esc(n.text)}</span>${tagChip(n)}</div>`).join('');
+      return h;
+    }
+  },
+  rank: {
+    lead: () => 'Score each task from 1 to 3. Impact: how much it moves your number. Sure: how sure you are that it works. Effort: how much work it takes.',
+    html: () => {
+      const L = leaves(); if (!L.length) return emptyStep('No tasks yet. Grow the tree first.', 4);
+      const s = stats(), top = new Set(topRanked(3).map(n => n.id));
+      const list = S.ui.rankSort === 'best' ? L.slice().sort((a, b) => (scoreOf(b) == null ? -1 : scoreOf(b)) - (scoreOf(a) == null ? -1 : scoreOf(a))) : L;
+      let h = progressLine(s.ranked, s.leaves, 'scored');
+      h += `<div class="row" style="justify-content:space-between;margin:12px 0;flex-wrap:wrap;gap:8px"><div class="seg"><button class="${S.ui.rankSort !== 'best' ? 'on' : ''}" data-a="rankSort" data-v="tree">Tree order</button><button class="${S.ui.rankSort === 'best' ? 'on' : ''}" data-a="rankSort" data-v="best">Best first</button></div><button class="btn sm" data-a="fillWeek">Fill this week with the top 3</button></div>`;
+      h += list.map(n => rankRow(n, top.has(n.id))).join('');
+      h += weekPreview();
+      return h;
+    }
+  },
+  commit: {
+    lead: () => 'For each task this week, decide when you’ll do it and what could get in the way. If-then plans are the best-tested way to follow through.',
+    html: () => {
+      const W = leaves().filter(n => n.status === 'week');
+      if (!W.length) return emptyStep('Nothing is planned for this week yet. Score your tasks and fill the week first.', 7);
+      W.forEach(n => { if (!n.ifDo) n.ifDo = lcFirst(n.text); });
+      let h = W.map(n => `<div class="wkcard" style="--c:${colorOf(n)}" data-row="${n.id}"><div class="row" style="justify-content:space-between;gap:8px;align-items:flex-start"><div class="t">${esc(n.text)}</div>${tagChip(n)}</div>
+        <div class="ifthen"><span>When</span><input class="inp" data-nk="ifWhen" data-nid="${n.id}" value="${esc(n.ifWhen)}" placeholder="it’s Monday at 9 AM"><span>I will</span><input class="inp" data-nk="ifDo" data-nid="${n.id}" value="${esc(n.ifDo)}"><span>It fails if</span><input class="inp" data-nk="fails" data-nid="${n.id}" value="${esc(n.fails)}" placeholder="something urgent comes up"><span>So I will</span><input class="inp" data-nk="fix" data-nid="${n.id}" value="${esc(n.fix)}" placeholder="do it first thing the next morning"></div>
+        <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><input type="date" class="inp" style="max-width:170px;padding:6px 10px;font-size:14px" data-nk="due" data-nid="${n.id}" value="${esc(n.due)}" aria-label="Due date"><button class="btn ghost sm" data-a="cfar" data-id="${n.id}">${I.shield} What is it for?</button>${n.cfar && n.cfar.mustKeep ? '<span class="pill">Must-keep list saved</span>' : ''}</div></div>`).join('');
+      h += '<div class="coach">Does any task change something people already do, like how your team follows up? Run <b>What is it for?</b> on it. It finds what the current way quietly does for people, so the new way keeps it.</div>';
+      h += '<button class="btn lg" data-a="toPlan" style="width:100%;margin-top:8px">See your plan</button>';
+      touchTree();
+      return h;
+    }
+  }
+};
+
+function readyRow(n) {
+  const r = readyOf(n), own = n.owner || '';
+  const owners = ['You', 'Claude'].map(o => `<button class="ck${own === o ? ' yes' : ''}" data-a="setOwner" data-id="${n.id}" data-v="${o}">${o}</button>`).join('')
+    + `<input class="ownin" data-nk="owner" data-nid="${n.id}" placeholder="Someone else" value="${own && own !== 'You' && own !== 'Claude' ? esc(own) : ''}" aria-label="Other owner">`;
+  const time = `<select class="mini-sel" data-nsel="minutes" data-nid="${n.id}" aria-label="Time box"><option value="">Time box</option>${TIMES.map(([m, l]) => `<option value="${m}"${+n.minutes === m ? ' selected' : ''}>${l}</option>`).join('')}${n.minutes && !TIMES.some(x => x[0] === +n.minutes) ? `<option value="${n.minutes}" selected>${fmtMin(n.minutes)}</option>` : ''}</select>`;
+  return `<div class="lrow${r.ok ? ' ok' : ''}" style="--c:${colorOf(n)}" data-row="${n.id}"><input class="t" data-nk="text" data-nid="${n.id}" value="${esc(n.text)}" aria-label="Task">
+    <div class="ctl"><button class="ck ${r.verb ? 'yes' : 'no'}" data-a="verb" data-id="${n.id}">${r.verb ? '✓ Starts with an action' : 'Starts with an action?'}</button>${owners}${time}${+n.minutes > 120 ? `<button class="ck no" data-a="splitIt" data-id="${n.id}">Big. Split it?</button>` : ''}</div></div>`;
+}
+function newFlow(n) { return {id: n.id, q: (+n.minutes && +n.minutes <= 60) ? 1 : 0, result: null, split: false}; }
+function tagCard(f) {
+  const n = N(f.id), L = leaves(), idx = L.indexOf(n);
+  const setRow = `<div class="seg">${['claude', 'draft', 'you'].map(k => `<button class="${n.tag === k ? 'on' : ''}" data-a="tagSet" data-v="${k}">${TAGS[k].short}</button>`).join('')}</div>`;
+  let h = `<div class="qcard" id="tagCard" style="border-left:4px solid ${colorOf(n)}"><div class="row" style="justify-content:space-between"><span class="qn">Task ${idx + 1} of ${L.length}</span>${n.tag ? tagChip(n) : ''}</div><div style="font-weight:700;font-size:16.5px;margin:8px 0 2px">${esc(n.text)}</div><div class="mini">${esc(pathOf(n).slice(1, -1).map(x => x.text).join(' / '))}</div>`;
+  if (f.result) {
+    h += `<div class="result"><span class="tagchip ${TAGS[f.result.tag].cls}">${TAGS[f.result.tag].label}</span><div class="why">${esc(f.result.why)}</div></div>`;
+    h += `<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn" data-a="tagNext" style="flex:1">Next task →</button>${setRow}</div>`;
+  } else if (f.split) {
+    h += '<div class="q">This one is big. Split it into smaller tasks first?</div><div class="qbtns"><button class="btn" data-a="tagSplit">Split it</button><button class="btn ghost" data-a="tagKeep">Keep it whole</button></div>';
+  } else {
+    h += `<div class="q">${TAGQ[f.q].q}</div><div class="qbtns"><button class="btn ghost" data-a="tagAns" data-v="yes">Yes</button><button class="btn ghost" data-a="tagAns" data-v="no">No</button></div>`;
+    h += `<div class="qprog">${TAGQ.map((_, i) => `<i class="${i <= f.q ? 'on' : ''}"></i>`).join('')}</div>`;
+    h += `<div class="row" style="margin-top:12px;justify-content:space-between;flex-wrap:wrap;gap:6px"><span class="mini">Or set it yourself:</span>${setRow}</div>`;
+  }
+  return h + '</div>';
+}
+function rankRow(n, isTop) {
+  const sc = scoreOf(n);
+  const rater = (k, label, c) => `<span class="rater">${label}<span class="dots" style="--c:${c}">${[1, 2, 3].map(v => `<button class="${n[k] >= v ? 'on' : ''}" data-a="rate" data-id="${n.id}" data-f="${k}" data-v="${v}" aria-label="${label} ${v}"></button>`).join('')}</span></span>`;
+  return `<div class="rrow${isTop ? ' top3' : ''}" style="--c:${colorOf(n)}" data-row="${n.id}"><div class="t">${isTop ? '<span style="color:var(--ginger)">★</span> ' : ''}${esc(n.text)}${n.status === 'done' ? ' <span class="pill">Done</span>' : ''}</div><div class="score${sc == null ? ' none' : ''}">${sc == null ? '·' : sc}</div><div class="raters">${rater('impact', 'Impact', '#F5A447')}${rater('confidence', 'Sure', '#6FA3D6')}${rater('effort', 'Effort', '#A78BFA')}</div></div>`;
+}
+function weekPreview() {
+  const W = leaves().filter(n => n.status === 'week');
+  return '<hr class="sep"><div class="lbl">This week</div>' + (W.length ? W.map(n => `<div class="wkcard" style="--c:${colorOf(n)}" data-row="${n.id}"><div class="row" style="justify-content:space-between;gap:8px"><div class="t" style="margin:0">${esc(n.text)}</div>${tagChip(n)}</div><div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><input type="date" class="inp" style="max-width:180px;padding:6px 10px;font-size:14px" data-nk="due" data-nid="${n.id}" value="${esc(n.due)}" aria-label="Due date"><button class="btn ghost sm" data-a="unweek" data-id="${n.id}">Take it off</button></div></div>`).join('') : '<div class="empty">Nothing yet. Score your tasks, then fill this week.</div>');
+}
+function autoPlan() {
+  const L = leaves().filter(n => n.status !== 'done');
+  const ranked = L.filter(n => scoreOf(n) != null).sort((a, b) => scoreOf(b) - scoreOf(a));
+  const top = ranked.slice(0, 3);
+  L.forEach(n => { if (n.status === 'week' && !top.includes(n)) n.status = 'next'; });
+  top.forEach((n, i) => { n.status = 'week'; if (!n.due) n.due = addBiz(i + 1); });
+  ranked.slice(3).forEach((n, i) => { if (n.status === 'todo') n.status = i < 4 ? 'next' : 'later'; });
+  L.filter(n => scoreOf(n) == null && n.status === 'todo').forEach(n => { n.status = 'later'; });
+  return top.length;
+}
+function navHTML(i) {
+  const last = i === STEPS.length - 1;
+  return `<div class="stepnav"><button class="btn ghost" data-a="prev"${i === 0 ? ' disabled' : ''}>Back</button><button class="btn" data-a="next">${last ? 'See your plan' : 'Next: ' + STEPS[i + 1].title} →</button></div>`;
+}
+function renderStepper() {
+  const el = $('#stepper'); if (!el || !T()) return;
+  const cur = curStep();
+  el.innerHTML = STEPS.map((s, i) => { const d = stepDone(i); return `<button class="st${i === cur ? ' on' : ''}${d ? ' done' : ''}" data-step="${i}"><span class="n">${d && i !== cur ? '✓' : i + 1}</span>${s.title}</button>`; }).join('')
+    + `<button class="st plan" data-goplan="1"><span class="n">${ic('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>', 13)}</span>Your plan</button>`;
+  const on = el.querySelector('.st.on'); if (on && on.scrollIntoView && renderStepper.lastCur !== cur) { on.scrollIntoView({block: 'nearest', inline: 'center'}); renderStepper.lastCur = cur; }
+}
+function configureBuildMap(id) {
+  const m = buildMap, bn = bottleneck(), fnode = bn && bn.nodeId;
+  m.rankScale = id === 'rank' || id === 'commit';
+  m.showHow = id === 'grow';
+  m.hl = {
+    goal: n => isRoot(n) ? 'pulse' : '',
+    why: n => isRoot(n) ? 'glow' : '',
+    score: n => isRoot(n) ? 'glow' : '',
+    split: n => (fnode && n.id === fnode) ? 'glow' : (isRoot(n) || n.parentId === T().rootId ? '' : 'dim'),
+    grow: () => '',
+    ready: n => isLeaf(n) && !readyOf(n).ok ? 'pulse' : '',
+    tag: n => isLeaf(n) && !n.tag ? 'pulse' : (UI.tagFlow && UI.tagFlow.id === n.id ? 'glow' : ''),
+    rank: () => '',
+    commit: n => isLeaf(n) ? (n.status === 'week' ? 'glow' : 'dim') : ''
+  }[id];
+  m.hint = {grow: 'Tap a box, then + How? to add the next level', ready: 'Dashed boxes still need an action, an owner or a time box', tag: 'Blinking tasks still need a tag', rank: 'More dots mean more impact. Stars mark your top 3', commit: 'Glowing tasks are this week'}[id] || '';
+}
+function renderBuild(opts = {}) {
+  const t = T(); if (!t) return;
+  renderStepper();
+  const i = curStep(), st = STEPS[i], ui = STEP_UI[st.id];
+  const col = $('#stepcol'), keep = opts.keepScroll ? col.scrollTop : 0, keepV = opts.keepScroll ? $('#v-build').scrollTop : 0;
+  col.innerHTML = `<div class="stepbody${opts.keepScroll ? '' : ''}" data-s="${st.id}"${opts.keepScroll ? ' style="animation:none"' : ''}><div class="stephead"><div class="eyebrow">Step ${i + 1} of ${STEPS.length} · ${st.title}</div><h2>${st.q}</h2>${ui.lead ? `<p class="lead">${ui.lead()}</p>` : ''}</div>${ui.html()}</div>${navHTML(i)}`;
+  if (ui.bind) ui.bind(col);
+  if (opts.keepScroll) { col.scrollTop = keep; $('#v-build').scrollTop = keepV; }
+  configureBuildMap(st.id);
+  buildMap.render();
+}
+function gotoStep(i) {
+  const t = T(); if (!t) return;
+  t.step = clamp(i, 0, STEPS.length - 1);
+  if (STEPS[t.step].id !== 'tag') UI.tagFlow = null;
+  touchTree();
+  if (S.view !== 'build') { setView('build'); } else renderBuild();
+  $('#stepcol').scrollTop = 0; $('#v-build').scrollTop = 0;
+}
+
+/* ---------- Step actions ---------- */
+function refreshStep() { touchTree(); renderBuild({keepScroll: true}); }
+const ACT = {
+  next: () => { const i = curStep(); if (i === STEPS.length - 1) setView('plan'); else gotoStep(i + 1); },
+  prev: () => gotoStep(curStep() - 1),
+  goStep: b => gotoStep(+b.dataset.v),
+  toPlan: () => setView('plan'),
+  starter: b => {
+    const v = b.dataset.v;
+    if (v === 'blank') { $('#goalIn').focus(); }
+    else if (v === 'race') openRace();
+    else if (v === 'workshop') importWorkshop();
+    else if (v.startsWith('sample-')) loadSample(v.slice(7));
+  },
+  goalEx: b => { R().text = b.dataset.v; $('#goalIn').value = b.dataset.v; touchTree(); goalCoach(); renderStepper(); buildMap.render(); },
+  whyChip: b => { const w = T().why, v = b.dataset.v; w.chips = w.chips.includes(v) ? w.chips.filter(x => x !== v) : w.chips.concat(v); refreshStep(); },
+  whyBtn: b => { T().why.button = b.dataset.v; refreshStep(); },
+  whySwap: () => {
+    const t = T(); if (!t.why.text.trim()) return;
+    pushUndo('swap');
+    const old = R(), nr = makeNode(t.why.text.trim(), null);
+    nr.mode = 'any'; t.nodes[nr.id] = nr; old.parentId = nr.id; nr.children = [old.id]; t.rootId = nr.id;
+    t.why = {text: '', chips: [], button: null, missing: ''};
+    buildMap.needFit = true; touchTree(); renderBuild();
+    toast('Your why is now the goal. Your old goal is a branch under it.', {label: 'Undo', fn: undo});
+  },
+  guard: b => { T().score.guardrail = b.dataset.v; $('#guardIn').value = b.dataset.v; touchTree(); scorePreview(); renderStepper(); },
+  splitType: b => {
+    const t = T(), v = b.dataset.v; t.split.type = v;
+    if ((v === 'product' || v === 'sum') && !t.split.factors.length) {
+      const pre = v === 'product' ? ['Conversations', 'Share that become proposals', 'Share that sign'] : ['Referrals', 'Partners', 'Cold outreach'];
+      t.split.factors = pre.map(l => ({id: uid(), label: l, now: '', need: '', nodeId: null}));
+    }
+    if (v === 'product') R().mode = 'all'; else R().mode = 'any';
+    refreshStep();
+  },
+  addFactor: () => { T().split.factors.push({id: uid(), label: '', now: '', need: '', nodeId: null}); refreshStep(); setTimeout(() => { const ins = $$('#stepcol [data-fk="label"]'); if (ins.length) ins[ins.length - 1].focus(); }, 30); },
+  delFactor: b => { const t = T(); t.split.factors = t.split.factors.filter(f => f.id !== b.dataset.v); refreshStep(); },
+  putFactors: () => {
+    const t = T(); let added = 0;
+    t.split.factors.filter(f => f.label.trim()).forEach(f => {
+      const nd = f.nodeId && N(f.nodeId);
+      if (nd) nd.text = f.label.trim(); else { const n = addChild(t.rootId, f.label.trim()); f.nodeId = n.id; added++; }
+    });
+    R().mode = t.split.type === 'product' ? 'all' : 'any';
+    const bn = bottleneck(); if (bn && bn.nodeId) UI.sel = bn.nodeId;
+    buildMap.needFit = true; refreshStep();
+    toast(added ? `Added ${plural(added, 'branch', 'branches')}${bn ? '. Grow "' + bn.label + '" first.' : '.'}` : 'Map updated');
+  },
+  growAdd: () => {
+    const inp = $('#growIn'); if (!inp) return;
+    const v = inp.value.trim(); if (!v) { inp.focus(); return; }
+    const pid = (N(UI.sel) || R()).id, n = addChild(pid, v);
+    touchTree(); renderBuild({keepScroll: true});
+    if (allNodes().length <= 30 && buildMap.layoutMode() === 'h') buildMap.fit(true); else buildMap.reveal(n.id);
+    const ni = $('#growIn'); if (ni) ni.focus();
+  },
+  selNode: b => { UI.sel = b.dataset.v; renderBuild({keepScroll: true}); buildMap.reveal(UI.sel); },
+  openNode: b => openDrawer(b.dataset.v),
+  delNode: b => { pushUndo('delete'); removeNode(b.dataset.v); refreshStep(); toast('Removed', {label: 'Undo', fn: undo}); },
+  mode: b => { const n = N(UI.sel) || R(); n.mode = b.dataset.v; refreshStep(); },
+  askIdeas: async () => { const n = N(UI.sel) || R(); const ok = await copyText(ideasPrompt(n)); toast(ok ? 'Copied. Paste it into Claude, then paste the answer into the idea tray.' : 'Copy failed. Use Copy for Claude in the menu.'); },
+  useIdea: b => { const t = T(), i = +b.dataset.v, v = t.ideas[i]; if (v == null) return; const n = addChild((N(UI.sel) || R()).id, v); t.ideas.splice(i, 1); refreshStep(); buildMap.reveal(n.id); },
+  delIdea: b => { T().ideas.splice(+b.dataset.v, 1); refreshStep(); },
+  addIdeas: () => { const t = T(), v = $('#ideaIn').value; v.split(/\n+/).map(x => x.replace(/^\s*([-*•]|\d+[.)])\s*/, '').trim()).filter(Boolean).forEach(x => t.ideas.push(x)); refreshStep(); },
+  verb: b => { const n = N(b.dataset.id); n.verbOk = readyOf(n).verb ? false : true; refreshStep(); },
+  setOwner: b => { const n = N(b.dataset.id); n.owner = n.owner === b.dataset.v ? '' : b.dataset.v; refreshStep(); },
+  ownerAll: b => { leaves().forEach(n => { if (!n.owner) n.owner = b.dataset.v; }); refreshStep(); },
+  hideReady: () => { UI.hideReady = !UI.hideReady; refreshStep(); },
+  splitIt: b => { UI.sel = b.dataset.id; gotoStep(4); },
+  tagAns: b => {
+    const f = UI.tagFlow, n = N(f.id), yes = b.dataset.v === 'yes', q = TAGQ[f.q];
+    if (f.q === 0) { if (yes) f.split = true; else f.q = 1; }
+    else if (yes && q.yes) setTag(n, q.yes, q.why);
+    else if (!yes && q.no) setTag(n, q.no, q.whyNo);
+    else f.q++;
+    refreshStep();
+  },
+  tagSet: b => { const n = N(UI.tagFlow.id); setTag(n, b.dataset.v, 'Set by you.'); refreshStep(); },
+  tagNext: () => {
+    const L = leaves(), i = L.findIndex(n => n.id === UI.tagFlow.id);
+    const rest = L.slice(i + 1).concat(L.slice(0, i + 1));
+    const nx = rest.find(n => !n.tag);
+    if (!nx) { toast('Every task has a tag. Next, rank them.'); UI.tagFlow = newFlow(L[(i + 1) % L.length]); }
+    else UI.tagFlow = newFlow(nx);
+    refreshStep(); const c = $('#tagCard'); if (c) c.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  },
+  tagSplit: () => { UI.sel = UI.tagFlow.id; gotoStep(4); },
+  tagKeep: () => { UI.tagFlow.split = false; UI.tagFlow.q = 1; refreshStep(); },
+  tagPick: b => { UI.tagFlow = newFlow(N(b.dataset.id)); refreshStep(); const c = $('#tagCard'); if (c) c.scrollIntoView({block: 'center', behavior: 'smooth'}); },
+  rate: b => { const n = N(b.dataset.id); n[b.dataset.f] = +b.dataset.v; refreshStep(); },
+  rankSort: b => { S.ui.rankSort = b.dataset.v; refreshStep(); },
+  fillWeek: () => { const k = autoPlan(); refreshStep(); toast(k ? `This week has your top ${k}. Next, lock them in.` : 'Score at least one task first.'); },
+  unweek: b => { N(b.dataset.id).status = 'next'; refreshStep(); },
+  cfar: b => openCfar(b.dataset.id)
+};
+function setTag(n, tag, why) {
+  n.tag = tag;
+  if (!n.owner) n.owner = tag === 'claude' ? 'Claude' : 'You';
+  UI.tagFlow.result = {tag, why}; UI.tagFlow.split = false;
+}
+
+/* =========================================================
+   Views: board, this week, plan. Drawer, modals, exports, init
+   ========================================================= */
+const VIEWS = [['build', 'Build', I.build], ['map', 'Map', I.map], ['sun', 'Sunburst', I.sun], ['board', 'Board', I.board], ['week', 'This week', I.week], ['plan', 'Plan', I.plan]];
+let buildMap, mainMap, sunView;
+const byDue = (a, b) => (a.due || '9999').localeCompare(b.due || '9999');
+
+function renderHeader() {
+  $('#tabs').innerHTML = VIEWS.map(([id, l, icon]) => `<button class="${S.view === id ? 'on' : ''}" data-view="${id}" aria-label="${l}">${icon}<span class="tl">${l}</span></button>`).join('');
+  $('#treeSel').innerHTML = S.trees.map(t => `<option value="${t.id}"${t.id === S.activeId ? ' selected' : ''}>${esc(trunc((t.nodes[t.rootId] && t.nodes[t.rootId].text) || 'Untitled goal', 230, '400 14px Inter'))}</option>`).join('') + '<option value="__new">+ New goal tree</option>';
+  $('#claudeBtn').innerHTML = I.claude; $('#menuBtn').innerHTML = I.more;
+}
+function setView(v) {
+  S.view = v; save(); closeDrawer(); closeMenu();
+  $$('.view').forEach(el => el.classList.toggle('on', el.id === 'v-' + v));
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  renderView();
+  const el = $('#v-' + v); if (el && v !== 'build') el.scrollTop = 0;
+}
+function renderView() {
+  if (!T()) return;
+  const v = S.view;
+  if (v === 'build') renderBuild();
+  else if (v === 'map') mainMap.render();
+  else if (v === 'sun') sunView.render();
+  else if (v === 'board') renderBoard();
+  else if (v === 'week') renderWeek();
+  else if (v === 'plan') renderPlan();
+}
+function rerender() {
+  renderHeader();
+  if (!T()) { showWelcome(); return; }
+  $$('.view').forEach(el => el.classList.toggle('on', el.id === 'v-' + S.view));
+  renderView();
+  if (UI.drawer) renderDrawer();
+}
+function resetMaps() {
+  [buildMap, mainMap].forEach(m => { if (!m) return; m.first = true; m.seen = new Set(); m.needFit = true; });
+  if (sunView) { sunView.focus = null; sunView.sel = null; }
+}
+let rfT = 0;
+function scheduleRefresh() {
+  cancelAnimationFrame(rfT);
+  rfT = requestAnimationFrame(() => {
+    if (S.view === 'build') { buildMap.render(); renderStepper(); }
+    else if (S.view === 'map') mainMap.render();
+    else if (S.view === 'sun') sunView.render();
+  });
+}
+function refreshCurrent() { if (S.view === 'build') renderBuild({keepScroll: true}); else renderView(); }
+
+/* ---------- Map handlers ---------- */
+function onMapSelect(id, view) {
+  UI.sel = id;
+  if (view === buildMap) {
+    const st = STEPS[curStep()].id, n = N(id);
+    if (st === 'grow') { renderBuild({keepScroll: true}); return; }
+    if (st === 'tag' && isLeaf(n)) { UI.tagFlow = newFlow(n); renderBuild({keepScroll: true}); const c = $('#tagCard'); if (c) c.scrollIntoView({block: 'nearest', behavior: 'smooth'}); return; }
+    if (['ready', 'rank', 'commit'].includes(st)) {
+      buildMap.render();
+      const row = $(`#stepcol [data-row="${id}"]`);
+      if (row) { row.scrollIntoView({block: 'center', behavior: 'smooth'}); row.animate([{boxShadow: '0 0 0 3px #F5A447'}, {boxShadow: '0 0 0 0 rgba(245,164,71,0)'}], {duration: 1400}); return; }
+    }
+    openDrawer(id); buildMap.render(); return;
+  }
+  openDrawer(id); view.render();
+}
+function onMapAdd(id, view) {
+  UI.sel = id;
+  if (view === buildMap) {
+    if (STEPS[curStep()].id !== 'grow') gotoStep(4); else renderBuild({keepScroll: true});
+    setTimeout(() => { const i = $('#growIn'); if (i) i.focus(); }, 60);
+    return;
+  }
+  openDrawer(id, true); view.render();
+}
+
+/* ---------- Board ---------- */
+function renderBoard() {
+  const el = $('#v-board'), by = S.ui.boardBy, L = leaves();
+  let cols;
+  if (by === 'who') cols = [['claude', 'Claude does it'], ['draft', 'Claude drafts, you OK'], ['you', 'You do it'], ['none', 'Not tagged']].map(([k, l]) => ({k, l, items: L.filter(n => (n.tag || 'none') === k)}));
+  else {
+    cols = [['week', 'This week'], ['next', 'Next'], ['later', 'Later'], ['done', 'Done']].map(([k, l]) => ({k, l, items: L.filter(n => n.status === k).sort(byDue)}));
+    const todo = L.filter(n => n.status === 'todo'); if (todo.length) cols.unshift({k: 'todo', l: 'Not planned', items: todo});
+  }
+  el.innerHTML = `<div class="boardbar"><h2 style="font-size:22px;margin-right:auto">Board</h2><div class="seg"><button class="${by !== 'who' ? 'on' : ''}" data-bby="status">By when</button><button class="${by === 'who' ? 'on' : ''}" data-bby="who">By who</button></div><span class="mini">${by === 'who' ? 'Drag a card to change who does it.' : 'Drag a card to move it. Tap to open it.'} On a phone, press and hold to drag.</span></div>`
+    + `<div class="board">${cols.map(c => `<div class="col" data-col="${c.k}"><h3>${c.l}<span class="pill">${c.items.length}${by === 'who' && c.k !== 'none' ? ' \u00b7 ' + hrs(c.items.reduce((a, n) => a + (+n.minutes || 0), 0)) : ''}</span></h3>${c.items.map(kcard).join('') || '<div class="colempty">Drop tasks here</div>'}</div>`).join('')}</div>`;
+  if (!L.length) el.querySelector('.board').insertAdjacentHTML('beforebegin', `<div class="page" style="padding-bottom:0"><div class="empty">No tasks yet. Grow your tree in Build, step 5.<div style="margin-top:12px"><button class="btn sm" data-bgo="4">Go to Grow</button></div></div></div>`);
+}
+function kcard(n) {
+  return `<div class="kcard${n.status === 'done' ? ' isdone' : ''}" data-card="${n.id}" style="--c:${colorOf(n)}"><div class="kt">${esc(n.text)}</div><div class="km">${tagChip(n)}${n.minutes ? `<span class="pill">${fmtMin(n.minutes)}</span>` : ''}${n.due && n.status !== 'done' ? `<span class="pill">${shortD(n.due)}</span>` : ''}${scoreOf(n) != null ? `<span class="pill">Score ${scoreOf(n)}</span>` : ''}</div><div class="mini" style="margin-top:6px">${esc(trunc((branchOf(n) || {}).text || '', 200, '400 12px Inter'))}</div></div>`;
+}
+function moveCard(id, k) {
+  const n = N(id); if (!n) return;
+  if (S.ui.boardBy === 'who') {
+    n.tag = k === 'none' ? null : k;
+    if (k === 'claude' && (!n.owner || n.owner === 'You')) n.owner = 'Claude';
+    if ((k === 'you' || k === 'draft') && (!n.owner || n.owner === 'Claude')) n.owner = 'You';
+  } else {
+    n.status = k; if (k === 'week' && !n.due) n.due = addBiz(1);
+  }
+  touchTree(); renderBoard();
+}
+function bindBoard() {
+  const host = $('#v-board'); let drag = null;
+  host.addEventListener('click', e => {
+    const b = e.target.closest('[data-bby]'); if (b) { S.ui.boardBy = b.dataset.bby; save(); renderBoard(); return; }
+    const g = e.target.closest('[data-bgo]'); if (g) gotoStep(+g.dataset.bgo);
+  });
+  const startDrag = () => {
+    drag.on = true;
+    const r = drag.card.getBoundingClientRect(), g = drag.card.cloneNode(true);
+    g.classList.add('dragghost'); g.style.width = r.width + 'px'; g.style.left = r.left + 'px'; g.style.top = r.top + 'px';
+    document.body.appendChild(g); drag.ghost = g; drag.ox = drag.x - r.left; drag.oy = drag.y - r.top;
+    drag.card.classList.add('dragging');
+    if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
+  };
+  host.addEventListener('pointerdown', e => {
+    const card = e.target.closest('.kcard'); if (!card) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    drag = {card, id: card.dataset.card, x: e.clientX, y: e.clientY, on: false, pid: e.pointerId, touch: e.pointerType !== 'mouse'};
+    if (drag.touch) { const d = drag; drag.timer = setTimeout(() => { if (drag === d && !d.on) startDrag(); }, 330); }
+  });
+  host.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.hypot(dx, dy) < 8) return;
+      if (drag.touch) { clearTimeout(drag.timer); drag = null; return; }
+      startDrag();
+    }
+    drag.ghost.style.left = (e.clientX - drag.ox) + 'px'; drag.ghost.style.top = (e.clientY - drag.oy) + 'px';
+    const over = document.elementFromPoint(e.clientX, e.clientY), col = over && over.closest('.col');
+    $$('#v-board .col').forEach(c => c.classList.toggle('over', c === col));
+    const bd = $('#v-board .board'), br = bd.getBoundingClientRect();
+    if (e.clientX > br.right - 40) bd.scrollLeft += 12; else if (e.clientX < br.left + 40) bd.scrollLeft -= 12;
+  });
+  const end = e => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    clearTimeout(drag.timer);
+    if (drag.on) {
+      const over = document.elementFromPoint(e.clientX, e.clientY), col = over && over.closest('.col');
+      drag.ghost.remove(); drag.card.classList.remove('dragging'); $$('#v-board .col').forEach(c => c.classList.remove('over'));
+      const id = drag.id; drag = null;
+      if (col && e.type === 'pointerup') moveCard(id, col.dataset.col);
+      return;
+    }
+    if (e.type === 'pointerup') { const id = drag.id; drag = null; openDrawer(id); return; }
+    drag = null;
+  };
+  host.addEventListener('pointerup', end); host.addEventListener('pointercancel', end);
+  host.addEventListener('touchmove', e => { if (drag && drag.on) e.preventDefault(); }, {passive: false});
+  host.addEventListener('contextmenu', e => { if (drag) e.preventDefault(); });
+}
+
+/* ---------- This week ---------- */
+function weekLabel() { const d = today0(); const day = d.getDay() || 7; d.setDate(d.getDate() - day + 1); return 'Week of ' + fmtD(ymd(d)); }
+function taskCard(n) {
+  const d = n.status === 'done';
+  return `<div class="task${d ? ' isdone' : ''}" style="--c:${colorOf(n)}" data-task="${n.id}"><button class="cbox${d ? ' on' : ''}" data-w="done" data-id="${n.id}" aria-label="${d ? 'Mark not done' : 'Mark done'}">${I.check}</button><div style="flex:1;min-width:0"><div class="tt">${esc(n.text)}</div><div class="tm">${tagChip(n)}${n.minutes ? `<span class="pill">${fmtMin(n.minutes)}</span>` : ''}${n.due ? `<span class="pill">${fmtD(n.due)}</span>` : ''}<span class="mini">${esc(trunc((branchOf(n) || {}).text || '', 220, '400 12px Inter'))}</span></div>`
+    + (n.ifWhen || n.fails ? `<div class="ift">${n.ifWhen ? `<b>When</b> ${esc(n.ifWhen)}, <b>I will</b> ${esc(n.ifDo || lcFirst(n.text))}.` : ''}${n.fails ? `${n.ifWhen ? '<br>' : ''}<b>If</b> ${esc(n.fails)}, <b>I will</b> ${esc(n.fix || '...')}.` : ''}</div>` : '')
+    + `<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">${!d && (n.tag === 'claude' || n.tag === 'draft') ? `<button class="btn navy sm" data-w="claude" data-id="${n.id}">${I.claude} Hand to Claude</button>` : ''}<button class="btn ghost sm" data-w="open" data-id="${n.id}">Details</button></div></div></div>`;
+}
+function chartSVG(t) {
+  const s = t.score, pts = [], n0 = num(s.now), tg = num(s.target);
+  if (n0 != null) pts.push({d: (t.created || '').slice(0, 10), v: n0});
+  (s.log || []).forEach(l => { const v = num(l.value); if (v != null) pts.push({d: l.date, v}); });
+  if (!pts.length) return '<div class="empty" style="margin-top:10px;padding:14px">Log your first number below.</div>';
+  const W = 320, H = 132, P = 22, max = (Math.max(tg || 0, ...pts.map(p => p.v)) * 1.15) || 1;
+  const x = i => pts.length === 1 ? W / 2 : P + i * (W - 2 * P) / (pts.length - 1), y = v => H - P - v / max * (H - 2 * P - 6);
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
+  const area = line + `L${x(pts.length - 1).toFixed(1)},${H - P}L${x(0).toFixed(1)},${H - P}Z`, gid = 'cg' + uid(), every = Math.ceil(pts.length / 6);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:10px"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5A447" stop-opacity=".35"/><stop offset="1" stop-color="#F5A447" stop-opacity="0"/></linearGradient></defs>`
+    + (tg ? `<line x1="${P}" x2="${W - P}" y1="${y(tg).toFixed(1)}" y2="${y(tg).toFixed(1)}" stroke="#3CC9A5" stroke-dasharray="4 4"/><text x="${W - P}" y="${(y(tg) - 5).toFixed(1)}" text-anchor="end" style="font:700 10px Inter,sans-serif;fill:#3CC9A5">Target ${tg}</text>` : '')
+    + `<line x1="${P}" x2="${W - P}" y1="${H - P}" y2="${H - P}" stroke="#272C35"/>`
+    + (pts.length > 1 ? `<path d="${area}" fill="url(#${gid})"/><path d="${line}" fill="none" stroke="#F5A447" stroke-width="2.5" stroke-linejoin="round"/>` : '')
+    + pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="4" fill="#0E1115" stroke="#F5A447" stroke-width="2"/>${i % every === 0 || i === pts.length - 1 ? `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" style="font:600 9.5px Inter,sans-serif;fill:#8A96A8">${shortD(p.d)}</text>` : ''}`).join('') + '</svg>';
+}
+function scoreCard(t) {
+  const s = t.score;
+  let h = `<div class="card" style="margin-bottom:14px"><div class="lbl">Scoreboard</div><div style="font-family:Inter,sans-serif;font-weight:800;font-size:24px">${esc(metricNow(t) || '0')} <span class="muted" style="font-size:15px">of ${esc(s.target || '?')} ${s.unit === 'total' ? '' : esc(s.unit)}</span></div><div class="mini">${esc(s.metric || 'Set your number in Build, step 3')}${s.by ? ' \u00b7 by ' + fmtD(s.by) : ''}</div>`;
+  h += chartSVG(t);
+  h += '<div class="row" style="margin-top:10px;gap:8px"><input class="inp" id="logIn" inputmode="decimal" placeholder="This week\u2019s number" style="flex:1"><button class="btn sm" data-w="log">Log it</button></div>';
+  if (s.guardrail) h += `<div class="coach" style="margin-bottom:0"><b>Guardrail:</b> ${esc(s.guardrail)}</div>`;
+  return h + '</div>';
+}
+function whoCard(s) {
+  return `<div class="card"><div class="lbl">Who does what</div>${['claude', 'draft', 'you'].map(k => `<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span class="tagchip ${TAGS[k].cls}">${TAGS[k].label}</span><span class="mini"><b style="color:var(--text)">${s.by[k]}</b> ${s.by[k] === 1 ? 'task' : 'tasks'} \u00b7 ${hrs(s.min[k])}</span></div>`).join('')}${s.by.none ? `<div class="mini" style="margin-top:8px">${plural(s.by.none, 'task')} not tagged yet.</div>` : ''}</div>`;
+}
+function renderWeek() {
+  const t = T(), el = $('#v-week'), r = R(), L = leaves(), s = stats();
+  const W = L.filter(n => n.status === 'week').sort(byDue), D = L.filter(n => n.status === 'done');
+  const NX = L.filter(n => n.status === 'next').sort((a, b) => (scoreOf(b) || 0) - (scoreOf(a) || 0)).slice(0, 5);
+  const pct = metricPct(t), wDone = W.length;
+  let h = `<div class="page"><div class="pagehead">${ringSVG(pct != null ? pct : progressOf(r), 98, pct != null ? '#F5A447' : '#3CC9A5', Math.round((pct != null ? pct : progressOf(r)) * 100) + '%', pct != null ? 'of target' : 'done')}<div style="flex:1;min-width:230px"><div class="eyebrow">This week</div><h1>${esc(r.text || 'Your goal')}</h1><div class="muted" style="margin-top:4px">${weekLabel()} \u00b7 ${plural(wDone, 'task')} planned \u00b7 ${s.done} of ${s.leaves} done overall</div></div></div>`;
+  h += '<div class="wkgrid"><div><div class="lbl">Your top tasks</div>';
+  h += W.length ? W.map(taskCard).join('') : '<div class="empty">Nothing is planned for this week.<div style="margin-top:12px"><button class="btn sm" data-w="plan">Fill this week</button></div></div>';
+  if (NX.length) h += '<div class="lbl" style="margin-top:18px">Up next</div>' + NX.map(n => `<div class="task" style="--c:${colorOf(n)};padding:10px 12px;align-items:center"><div style="flex:1;min-width:0"><div class="tt" style="font-size:14px;font-weight:600">${esc(n.text)}</div><div class="tm">${tagChip(n)}${n.minutes ? `<span class="pill">${fmtMin(n.minutes)}</span>` : ''}</div></div><button class="btn ghost sm" data-w="pull" data-id="${n.id}">Add to this week</button></div>`).join('');
+  if (D.length) h += `<details class="tip" style="margin-top:16px"><summary>Done (${D.length})</summary><div style="margin-top:10px">${D.map(taskCard).join('')}</div></details>`;
+  h += `</div><div>${scoreCard(t)}${whoCard(s)}</div></div></div>`;
+  el.innerHTML = h;
+}
+function bindWeek() {
+  const host = $('#v-week');
+  const logIt = () => { const i = $('#logIn'), v = i && i.value.trim(); if (!v || num(v) == null) { toast('Type a number first'); return; } const t = T(); t.score.log.push({date: ymd(new Date()), value: v}); touchTree(); renderWeek(); toast('Logged. The ring and chart are updated.'); };
+  host.addEventListener('keydown', e => { if (e.target.id === 'logIn' && e.key === 'Enter') { e.preventDefault(); logIt(); } });
+  host.addEventListener('click', async e => {
+    const b = e.target.closest('[data-w]'); if (!b) return;
+    const a = b.dataset.w, n = N(b.dataset.id);
+    if (a === 'done') {
+      n.status = n.status === 'done' ? 'week' : 'done'; touchTree();
+      if (n.status === 'done') { const card = b.closest('.task'); b.classList.add('on'); if (card) card.animate([{transform: 'scale(1)'}, {transform: 'scale(1.02)'}, {transform: 'scale(1)'}], {duration: 300}); const w = leaves().filter(x => x.status === 'week').length; setTimeout(() => { renderWeek(); toast(w ? `Nice. ${plural(w, 'task')} left this week.` : 'This week is done. Plan the next one from Rank.'); }, 320); }
+      else renderWeek();
+    }
+    else if (a === 'plan') gotoStep(7);
+    else if (a === 'pull') { n.status = 'week'; if (!n.due) n.due = addBiz(1); touchTree(); renderWeek(); }
+    else if (a === 'claude') { const ok = await copyText(taskPrompt(n)); toast(ok ? 'Copied. Paste it into Claude.' : 'Copy failed'); }
+    else if (a === 'open') openDrawer(n.id);
+    else if (a === 'log') logIt();
+  });
+}
+
+/* ---------- Plan ---------- */
+function daysLeft(s) { const d = parseD(s); if (!d) return ''; const n = Math.round((d - today0()) / 86400000); return n > 0 ? plural(n, 'day') + ' left' : n === 0 ? 'Today' : plural(-n, 'day') + ' past'; }
+function planTask(n) {
+  return `<div class="task" style="--c:${colorOf(n)}"><div style="flex:1;min-width:0"><div class="tt">${esc(n.text)}</div><div class="tm">${tagChip(n)}${n.minutes ? `<span class="pill">${fmtMin(n.minutes)}</span>` : ''}${n.due ? `<span class="pill">${fmtD(n.due)}</span>` : ''}</div>${n.ifWhen ? `<div class="ift"><b>When</b> ${esc(n.ifWhen)}, <b>I will</b> ${esc(n.ifDo || lcFirst(n.text))}.</div>` : ''}${n.fails ? `<div class="ift" style="margin-top:2px"><b>If</b> ${esc(n.fails)}, <b>I will</b> ${esc(n.fix || '...')}.</div>` : ''}</div></div>`;
+}
+function renderPlan() {
+  const t = T(), r = R(), s = stats(), el = $('#v-plan'), bn = bottleneck(), sc = t.score;
+  const W = leaves().filter(n => n.status === 'week').sort(byDue);
+  const keeps = allNodes().filter(n => n.cfar && (n.cfar.mustKeep || '').trim());
+  let h = `<div class="page"><div class="planact noprint"><button class="btn" data-p="claude">${I.claude} Copy for Claude</button><button class="btn ghost" data-p="md">${I.dl} Download</button><button class="btn ghost" data-p="ics">${I.cal} Calendar file</button><button class="btn ghost" data-p="print">${I.print} Print or save PDF</button><button class="btn ghost" data-p="backup">${I.dl} Backup</button></div>`;
+  h += `<div class="doc"><div class="eyebrow">Goal tree plan \u00b7 ${fmtD(ymd(new Date()))}</div><h1>${esc(r.text || 'Your goal')}</h1>${t.why.text ? `<div class="whyline"><b style="color:var(--ginger-l)">Why:</b> ${esc(t.why.text)}</div>` : ''}`;
+  h += `<div class="tiles"><div class="tile"><div class="k">Scoreboard</div><div class="v">${esc(metricNow(t) || '0')} \u2192 ${esc(sc.target || '?')}</div><div class="s">${esc(sc.metric || 'Not set')}${sc.unit && sc.unit !== 'total' ? ', ' + esc(sc.unit) : ''}</div></div><div class="tile"><div class="k">By</div><div class="v">${sc.by ? shortD(sc.by) : 'No date'}</div><div class="s">${sc.by ? daysLeft(sc.by) : 'Set one in step 3'}</div></div><div class="tile"><div class="k">Tasks done</div><div class="v">${s.done} of ${s.leaves}</div><div class="s">${plural(s.branches, 'branch', 'branches')}</div></div><div class="tile"><div class="k">Guardrail</div><div class="s" style="color:var(--text);font-size:13.5px;margin-top:6px">${esc(sc.guardrail || 'Not set')}</div></div></div>`;
+  if (bn) h += `<div class="callout">${ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>', 22)}<div><b>Grow "${esc(bn.label)}" first.</b> <span class="muted">It\u2019s furthest from what you need: ${esc(bn.now || 0)} of ${esc(bn.need)}.</span></div></div>`;
+  h += `<div class="planvis" style="margin-top:8px"><svg viewBox="0 0 240 240" width="240" height="240" style="max-width:100%;margin:0 auto;display:block">${sunMarkup(t.rootId, 240, {labels: false})}</svg><div><div class="lbl">Who does what</div><div class="whogrid">${['claude', 'draft', 'you'].map(k => `<div class="who" style="${k === 'claude' ? 'background:rgba(43,91,130,.22);border-color:rgba(111,163,214,.4)' : k === 'draft' ? 'border-color:rgba(245,164,71,.5)' : 'background:rgba(245,164,71,.12);border-color:rgba(245,164,71,.45)'}"><div class="n">${s.by[k]}</div><div style="font-weight:700;font-size:13.5px">${TAGS[k].label}</div><div class="mini">${hrs(s.min[k])} of work</div></div>`).join('')}</div><div class="mini" style="margin-top:10px">Claude does or drafts ${s.by.claude + s.by.draft} of ${s.leaves} tasks${s.leaves ? ' (' + Math.round((s.by.claude + s.by.draft) / s.leaves * 100) + '%)' : ''}.${s.by.none ? ' ' + plural(s.by.none, 'task') + ' not tagged yet.' : ''}</div></div></div>`;
+  h += '<h3>This week</h3>' + (W.length ? W.map(planTask).join('') : '<div class="muted">Nothing planned yet. Rank your tasks in step 8.</div>');
+  h += '<h3>The whole tree</h3><table class="tbl"><thead><tr><th>Task</th><th>Who</th><th>Time</th><th>Score</th><th>When</th></tr></thead><tbody>';
+  kids(r).forEach((b, i) => {
+    h += `<tr class="br"><td colspan="5"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${BRANCH[i % BRANCH.length]};margin-right:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact"></i>${esc(b.text)} <span class="mini">(${b.children.length > 1 ? (b.mode === 'all' ? 'all of these' : 'pick any') : 'branch'})</span></td></tr>`;
+    const L = []; const walk = n => { if (!n.children.length) L.push(n); else kids(n).forEach(walk); }; walk(b);
+    L.forEach(n => {
+      const p = pathOf(n).slice(2, -1).map(x => x.text).join(' / ');
+      const sc2 = scoreOf(n);
+      h += `<tr><td class="${n.status === 'done' ? 'dn' : ''}">${esc(n.text)}${p ? `<div class="mini">${esc(p)}</div>` : ''}</td><td>${tagChip(n)}</td><td>${fmtMin(n.minutes)}</td><td>${sc2 == null ? '' : sc2}</td><td>${n.status === 'week' ? 'This week' + (n.due ? ', ' + shortD(n.due) : '') : STATUS[n.status]}</td></tr>`;
+    });
+  });
+  h += '</tbody></table>';
+  if (keeps.length) h += '<h3>What the new way must keep</h3>' + keeps.map(n => `<div class="task" style="--c:${colorOf(n)}"><div><div class="tt" style="font-size:14px">${esc(n.text)}</div><div class="ift">${esc(n.cfar.mustKeep).replace(/\n/g, '<br>')}</div></div></div>`).join('');
+  h += '<h3>Every week</h3><div class="muted">Review this tree on Mondays. Log your number, check off what\u2019s done and refill this week. The calendar file adds a 20-minute reminder.</div>';
+  h += '<div class="mini" style="margin-top:22px">Ginger Up \u00b7 Goal Tree</div></div></div>';
+  el.innerHTML = h;
+}
+
+/* ---------- Text, prompts, calendar, backup ---------- */
+function treeMD() {
+  const t = T(), r = R(), sc = t.score, L = [];
+  L.push(`# Goal: ${r.text || 'Untitled'}`);
+  if (t.why.text) L.push(`Why: ${t.why.text}`);
+  if (sc.metric || sc.target) L.push(`Scoreboard: ${sc.metric || 'My number'}. Now ${metricNow(t) || 0}, target ${sc.target || '?'}${sc.unit && sc.unit !== 'total' ? ' ' + sc.unit : ''}${sc.by ? ', by ' + fmtD(sc.by) : ''}.`);
+  if (sc.guardrail) L.push(`Guardrail: ${sc.guardrail}`);
+  const bn = bottleneck(); if (bn) L.push(`Biggest gap: ${bn.label} (${bn.now || 0} of ${bn.need}).`);
+  L.push('', '## Tree', 'Tags: [Claude] Claude does it. [Claude drafts] Claude drafts, I approve. [Me] I do it.', '');
+  const walk = (n, d) => kids(n).forEach(k => {
+    const leaf = !k.children.length; let line = '  '.repeat(d) + '- ' + (leaf ? (k.status === 'done' ? '[x] ' : '[ ] ') : '') + (k.text || 'Untitled');
+    if (leaf) {
+      const bits = [];
+      if (k.tag) bits.push(k.tag === 'claude' ? 'Claude' : k.tag === 'draft' ? 'Claude drafts' : 'Me'); else if (k.owner) bits.push(k.owner);
+      if (k.minutes) bits.push(fmtMin(k.minutes));
+      if (k.status === 'week') bits.push('this week' + (k.due ? ', ' + fmtD(k.due) : '')); else if (k.due && k.status !== 'done') bits.push('due ' + fmtD(k.due));
+      if (bits.length) line += ' [' + bits.join(' | ') + ']';
+    } else if (k.children.length > 1) line += k.mode === 'all' ? ' (all of these)' : ' (pick any)';
+    L.push(line);
+    if (k.cfar && k.cfar.mustKeep) L.push('  '.repeat(d + 1) + '- Must keep: ' + k.cfar.mustKeep.replace(/\n+/g, '; '));
+    walk(k, d + 1);
+  });
+  walk(r, 0);
+  const W = leaves().filter(n => n.status === 'week').sort(byDue);
+  if (W.length) {
+    L.push('', '## This week');
+    W.forEach(n => {
+      L.push(`- ${n.text}${n.due ? ' (' + fmtD(n.due) + ')' : ''}`);
+      if (n.ifWhen) L.push(`  - When ${n.ifWhen}, I will ${n.ifDo || lcFirst(n.text)}.`);
+      if (n.fails) L.push(`  - If ${n.fails}, I will ${n.fix || '...'}.`);
+    });
+  }
+  return L.join('\n');
+}
+const PROMPTS = {
+  build: () => 'Here\u2019s my goal tree. Build an action plan for every task tagged Claude or Claude drafts: what you\u2019ll make, what you need from me, and a first draft where you can. Anything a customer or prospect sees stays a draft until I approve it. Start with the tasks planned for this week.\n\n' + treeMD(),
+  notion: () => `Add the open tasks below to my Open Loops database in Notion. One item per task, grouped under the project "${R().text}". Include who does it, the time box and the due date. Skip anything that\u2019s already there.\n\n` + treeMD(),
+  tree: () => treeMD()
+};
+function ideasPrompt(n) { return `Here\u2019s my goal tree. Suggest 5 to 8 ways to achieve "${n.text || R().text}". Keep each one short and start each with a verb. Don\u2019t repeat anything already on the tree. Give me just the list, one per line.\n\n` + treeMD(); }
+function taskPrompt(n) {
+  const t = T();
+  return `Here\u2019s one task from my goal tree: "${n.text}". ${n.tag === 'draft' ? 'Draft it for my review. Nothing goes out until I approve it.' : 'Do it, or tell me exactly what you need from me to do it.'}${n.ifWhen ? ` I plan to work on it when ${n.ifWhen}.` : ''}\n\nGoal: ${R().text}\n${t.why.text ? 'Why: ' + t.why.text + '\n' : ''}Branch: ${pathOf(n).slice(1, -1).map(x => x.text).join(' / ')}`;
+}
+function buildICS() {
+  const t = T(), r = R(), goal = r.text || 'My goal';
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const ie = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const fold = l => { const out = []; while (l.length > 74) { out.push(l.slice(0, 74)); l = ' ' + l.slice(74); } out.push(l); return out.join('\r\n'); };
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ginger Up//Goal Tree//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Goal Tree'];
+  const day = (date, summary, desc) => {
+    const d0 = parseD(date); if (!d0) return; const d1 = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1);
+    L.push('BEGIN:VEVENT', 'UID:' + uid() + uid() + '@goal-tree', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + ymd(d0).replace(/-/g, ''), 'DTEND;VALUE=DATE:' + ymd(d1).replace(/-/g, ''), 'SUMMARY:' + ie(summary));
+    if (desc) L.push('DESCRIPTION:' + ie(desc)); L.push('END:VEVENT');
+  };
+  leaves().filter(n => n.due && n.status !== 'done').forEach(n => day(n.due, n.text, 'Goal: ' + goal + (n.ifWhen ? '\nWhen ' + n.ifWhen + ', I will ' + (n.ifDo || lcFirst(n.text)) + '.' : '') + (n.fails ? '\nIf ' + n.fails + ', I will ' + (n.fix || '...') + '.' : '')));
+  if (parseD(t.score.by)) day(t.score.by, 'Goal date: ' + goal, t.score.target ? 'Target: ' + t.score.target + ' ' + (t.score.metric || '') : '');
+  const m = nextMonday(), dt = `${m.getFullYear()}${pad(m.getMonth() + 1)}${pad(m.getDate())}`;
+  L.push('BEGIN:VEVENT', 'UID:' + uid() + uid() + '@goal-tree', 'DTSTAMP:' + stamp, 'DTSTART:' + dt + 'T090000', 'DTEND:' + dt + 'T092000', 'RRULE:FREQ=WEEKLY;BYDAY=MO',
+    'SUMMARY:' + ie('Goal tree review: ' + (goal.length > 50 ? goal.slice(0, 47) + '...' : goal)), 'DESCRIPTION:' + ie('Log your number, check off what is done and refill this week.'),
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Goal tree review', 'TRIGGER:-PT10M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR');
+  return L.map(fold).join('\r\n') + '\r\n';
+}
+function backupJSON(all = true) { return JSON.stringify({app: 'goal-tree', v: APP_V, exported: new Date().toISOString(), trees: all ? S.trees : [T()]}, null, 1); }
+function downloadBackup() { download(`goal-tree-backup-${ymd(new Date())}.json`, backupJSON(true), 'application/json'); toast('Backup downloaded'); }
+function normalizeTree(t) {
+  const base = makeTree('');
+  ['why', 'score', 'split'].forEach(k => { t[k] = Object.assign({}, base[k], t[k] || {}); });
+  t.score.log = t.score.log || []; t.split.factors = t.split.factors || []; t.ideas = t.ideas || []; if (t.step == null) t.step = 0;
+  Object.values(t.nodes).forEach(n => { const b = makeNode(''); Object.keys(b).forEach(k => { if (n[k] === undefined) n[k] = b[k]; }); n.children = (n.children || []).filter(id => t.nodes[id]); });
+  return t;
+}
+function restoreFrom(text) {
+  let d; try { d = JSON.parse(text); } catch (e) { toast('That file isn\u2019t a Goal Tree backup.'); return; }
+  const trees = Array.isArray(d.trees) ? d.trees : (d && d.nodes && d.rootId ? [d] : null);
+  if (!trees || !trees.length || !trees.every(t => t && t.nodes && t.rootId && t.nodes[t.rootId])) { toast('That file isn\u2019t a Goal Tree backup.'); return; }
+  trees.forEach(t => { normalizeTree(t); const i = S.trees.findIndex(x => x.id === t.id); if (i >= 0) S.trees[i] = t; else S.trees.push(t); });
+  S.activeId = trees[0].id; UI.sel = null; UI.tagFlow = null; closeModal(); hideWelcome(); resetMaps(); save(); rerender();
+  toast(`Loaded ${plural(trees.length, 'goal tree')}`);
+}
+
+/* ---------- Trees: new, sample, workshop, bottleneck ---------- */
+function newTree(goal) {
+  const t = makeTree(goal || ''); S.trees.push(t); S.activeId = t.id;
+  UI.sel = null; UI.tagFlow = null; resetMaps(); S.view = 'build'; save(); hideWelcome(); closeDrawer(); rerender();
+  return t;
+}
+function loadSample(key) {
+  const t = buildFromSpec(SAMPLES[key]), cur = T();
+  const curEmpty = cur && !(R().text || '').trim() && !R().children.length;
+  if (curEmpty) S.trees[S.trees.indexOf(cur)] = t; else S.trees.push(t);
+  S.activeId = t.id; UI.sel = null; UI.tagFlow = null; resetMaps(); S.view = 'build'; save(); hideWelcome(); closeDrawer(); closeModal(); rerender();
+  toast('Sample loaded. Look around, then start your own from the menu.');
+}
+function workshopGoal() {
+  try {
+    const raw = localStorage.getItem(WS_KEY); if (!raw) return null;
+    const s = JSON.parse(raw), mdp = s.mdp || {};
+    const g = (mdp.statement || '').trim() || (((s.goals || []).find(x => x.id === s.mdpId) || {}).text || '').trim();
+    if (!g) return null;
+    return {goal: g, why: (mdp.why || '').trim(), by: s.deadline || '', metric: (mdp.measure || '').trim(), ideas: (s.actions || []).map(a => (typeof a === 'string' ? a : (a && a.text)) || '').map(x => String(x).trim()).filter(Boolean)};
+  } catch (e) { return null; }
+}
+function importWorkshop() {
+  const w = workshopGoal(); if (!w) { toast('No Goal Clarity Workshop goal found in this browser.'); return; }
+  const t = T(); R().text = w.goal; t.why.text = w.why; if (parseD(w.by)) t.score.by = w.by; t.score.metric = w.metric || t.score.metric; t.ideas = w.ideas.slice(0, 40); t.source = 'workshop';
+  touchTree(); renderBuild(); renderHeader();
+  toast(`Pulled your workshop goal${w.ideas.length ? ' and ' + plural(w.ideas.length, 'action idea') + '. They wait in the idea tray in step 5' : ''}.`);
+}
+const RACE = [['reach', 'Reach', 'People who see or hear from you'], ['acquire', 'Acquire', 'New leads or first conversations'], ['convert', 'Convert', 'New customers'], ['expand', 'Expand', 'Customers who buy again or buy more']];
+function openRace() { UI.race = UI.race || {reach: ['', ''], acquire: ['', ''], convert: ['', ''], expand: ['', '']}; renderRace(); }
+function raceResult() {
+  let best = null, br = Infinity;
+  RACE.forEach(([k, l, d]) => { const a = num(UI.race[k][0]), b = num(UI.race[k][1]); if (b == null || b <= 0) return; const ratio = (a || 0) / b; if (ratio < br) { br = ratio; best = {k, l, d, now: a || 0, need: b, pct: Math.round(ratio * 100)}; } });
+  return best;
+}
+const RACE_GOAL = {reach: n => `Reach ${n} people a month`, acquire: n => `Get ${n} new conversations a month`, convert: n => `Win ${n} new customers a month`, expand: n => `Grow ${n} existing customers a month`};
+function raceOutHTML() {
+  const res = raceResult();
+  if (!res) return '<div class="coach">Fill in Now and Need for at least one stage.</div>';
+  return `<div class="callout"><div><b>Your bottleneck is ${res.l}.</b> <span class="muted">You\u2019re at ${res.pct}% of what you need there.</span><div style="margin-top:6px">Suggested goal: <b>${esc(RACE_GOAL[res.k](res.need))}</b></div></div></div><button class="btn" data-m="raceGo" style="width:100%">Start my tree from ${res.l}</button>`;
+}
+function renderRace() {
+  openModal(`<div class="mhead"><div><div class="eyebrow">Start from your bottleneck</div><h2>Where is the business stuck?</h2></div><button class="iconbtn" data-m="close" aria-label="Close">${I.x}</button></div><p class="muted" style="margin:4px 0 14px">Enter a monthly number for each stage: where you are now and what you need. A business only grows as fast as its slowest stage, so the weakest one becomes your goal.</p>`
+    + '<div class="factor mini" style="grid-template-columns:1fr 76px 76px;font-weight:700"><span>Stage</span><span>Now</span><span>Need</span></div>'
+    + RACE.map(([k, l, d]) => `<div class="factor" style="grid-template-columns:1fr 76px 76px"><div><b>${l}</b><div class="mini">${d}</div></div><input class="inp" inputmode="decimal" data-race="${k}" data-i="0" value="${esc(UI.race[k][0])}" placeholder="0"><input class="inp" inputmode="decimal" data-race="${k}" data-i="1" value="${esc(UI.race[k][1])}" placeholder="?"></div>`).join('')
+    + `<div id="raceOut" style="margin-top:10px">${raceOutHTML()}</div>`);
+}
+function raceGo() {
+  const res = raceResult(); if (!res) return;
+  let t = T(); if (!t || (R().text || '').trim() || R().children.length) t = newTree('');
+  R().text = RACE_GOAL[res.k](res.need);
+  Object.assign(t.score, {metric: res.d, unit: 'a month', now: String(res.now), target: String(res.need)});
+  t.source = 'race'; closeModal(); touchTree(); gotoStep(1); renderHeader();
+  toast(`Your goal is set from the ${res.l} stage. Next, ask why.`);
+}
+
+/* ---------- "What is it for?" (goal factoring check) ---------- */
+const CFAR_CHIPS = ['Saves time', 'Keeps control', 'Feels familiar and safe', 'Looks good to the boss', 'Protects a relationship', 'Keeps quality high', 'Avoids conflict', 'Makes money', 'Shows expertise', 'Gives a break'];
+function cfarAuto(c) { return c.chips.map(x => '- ' + x).join('\n'); }
+function openCfar(id) { const n = N(id); if (!n) return; if (!n.cfar) n.cfar = {current: '', chips: [], custom: [], button: null, mustKeep: '', edited: false}; UI.cfarId = id; renderCfar(); }
+function renderCfar() {
+  const n = N(UI.cfarId), c = n.cfar, all = CFAR_CHIPS.concat((c.custom || []).filter(x => !CFAR_CHIPS.includes(x)));
+  openModal(`<div class="mhead"><div><div class="eyebrow">What is it for?</div><h2>${esc(n.text)}</h2></div><button class="iconbtn" data-m="close" aria-label="Close">${I.x}</button></div>
+    <p class="muted" style="margin:4px 0 6px">Use this when a task changes something people already do. Find what the current way quietly does for them, so the new way keeps it. People rarely say these out loud.</p>
+    <label class="field"><span>1. The current way</span><input class="inp" data-cf="current" value="${esc(c.current)}" placeholder="For example: Reps write their own follow-up emails"></label>
+    <div class="lbl">2. What does it do for people? Pick all that fit</div><div class="chips">${all.map(x => `<button class="chip${c.chips.includes(x) ? ' on' : ''}" data-m="cfChip" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <div class="addrow" style="margin-top:8px"><input class="inp" id="cfAdd" placeholder="Something else it does"><button class="btn ghost" data-m="cfAdd">Add</button></div>
+    <div class="qcard"><div class="qn">3. The button test</div><div class="q">Picture a button that gives everyone ${c.chips.length ? 'all of that' : 'everything the current way does for them'} without the current way. Would they press it?</div><div class="qbtns"><button class="btn ${c.button === 'yes' ? '' : 'ghost'}" data-m="cfBtn" data-v="yes">Yes, right away</button><button class="btn ${c.button === 'no' ? '' : 'ghost'}" data-m="cfBtn" data-v="no">Not quite</button></div>
+    ${c.button === 'no' ? `<label class="field" style="margin-bottom:0"><span>What\u2019s missing? That\u2019s a hidden goal</span><div class="addrow"><input class="inp" id="cfMiss" placeholder="For example: The rep gets credit for the deal"><button class="btn ghost" data-m="cfMiss">Add it</button></div></label>` : ''}${c.button === 'yes' ? '<div class="coach good" style="margin-bottom:0">Your list is complete. The new way has to deliver all of it.</div>' : ''}</div>
+    <label class="field"><span>4. The new way must keep</span><textarea class="inp" data-cf="mustKeep" rows="3" placeholder="Pick what it does above, and this list fills in">${esc(c.mustKeep)}</textarea></label>
+    <div class="row" style="gap:8px"><button class="btn" data-m="cfSave">Save to this task</button><button class="btn ghost" data-m="close">Cancel</button></div>`);
+}
+function cfarAdd(v) { const c = N(UI.cfarId).cfar; v = (v || '').trim(); if (!v) return; c.custom = c.custom || []; if (!c.custom.includes(v) && !CFAR_CHIPS.includes(v)) c.custom.push(v); if (!c.chips.includes(v)) c.chips.push(v); if (!c.edited) c.mustKeep = cfarAuto(c); renderCfar(); }
+
+/* ---------- Modal, menu, drawer ---------- */
+function openModal(html) { $('#modal').innerHTML = html; $('#modalBg').classList.add('on'); }
+function closeModal() { $('#modalBg').classList.remove('on'); $('#modal').innerHTML = ''; }
+function openClaude(mode = 'build') {
+  const tabs = [['build', 'Build the plan'], ['notion', 'Add to Notion'], ['tree', 'Just the tree']];
+  openModal(`<div class="mhead"><div><div class="eyebrow">Copy for Claude</div><h2>Hand this tree to Claude</h2></div><button class="iconbtn" data-m="close" aria-label="Close">${I.x}</button></div><p class="muted" style="margin:4px 0 12px">Copy it and paste it into a Claude chat. Claude builds the work for its tasks, or adds your tasks to Open Loops.</p><div class="seg" style="margin-bottom:12px">${tabs.map(([k, l]) => `<button class="${k === mode ? 'on' : ''}" data-m="ctab" data-v="${k}">${l}</button>`).join('')}</div><pre class="copybox">${esc(PROMPTS[mode]())}</pre><div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap"><button class="btn" data-m="copy" data-v="${mode}">${I.copy} Copy</button><button class="btn ghost" data-m="dlmd" data-v="${mode}">${I.dl} Download .md</button></div>`);
+}
+function closeMenu() { $('#menu').classList.remove('on'); }
+function openMenu() {
+  const ws = workshopGoal();
+  const items = [['new', I.plus, 'New goal tree'], ['race', I.funnel, 'New tree from my bottleneck'], ws ? ['workshop', I.door, 'New tree from my workshop goal'] : null, ['sales', I.flask, 'Open the sales sample'], ['run', I.run, 'Open the half marathon sample'], '-',
+    ['claude', I.claude, 'Copy for Claude'], ['md', I.dl, 'Download as text (.md)'], ['ics', I.cal, 'Calendar file (.ics)'], ['print', I.print, 'Print or save PDF'], '-',
+    ['backup', I.dl, 'Download backup (.json)'], ['restore', I.copy, 'Restore from a backup'], '-', ['undo', I.up, 'Undo last change'], ['about', I.map, 'How Goal Tree works'], ['delete', I.trash, 'Delete this tree']].filter(Boolean);
+  const m = $('#menu');
+  m.innerHTML = items.map(x => x === '-' ? '<hr>' : `<button data-mi="${x[0]}">${x[1]}<span>${x[2]}</span></button>`).join('');
+  const r = $('#menuBtn').getBoundingClientRect();
+  m.style.top = (r.bottom + 8) + 'px'; m.style.right = Math.max(8, window.innerWidth - r.right) + 'px'; m.style.left = 'auto';
+  m.classList.add('on');
+}
+function menuAction(a) {
+  closeMenu();
+  const md = () => download(slug(R().text) + '.md', treeMD(), 'text/markdown');
+  ({
+    new: () => newTree(''),
+    race: () => { newTree(''); openRace(); },
+    workshop: () => { newTree(''); importWorkshop(); },
+    sales: () => loadSample('sales'),
+    run: () => loadSample('run'),
+    claude: () => openClaude(),
+    md: () => { md(); toast('Downloaded'); },
+    ics: () => { download(slug(R().text) + '.ics', buildICS(), 'text/calendar'); toast('Calendar file downloaded. Open it to add the dates.'); },
+    print: () => { setView('plan'); setTimeout(() => window.print(), 350); },
+    backup: () => downloadBackup(),
+    restore: () => $('#fileIn').click(),
+    undo: () => undo(),
+    about: () => showWelcome(true),
+    delete: () => openModal(`<h2>Delete this tree?</h2><p class="muted">"${esc(R().text || 'Untitled goal')}" and every task in it. You can undo right after.</p><div class="row" style="gap:8px;margin-top:14px"><button class="btn" style="background:var(--bad)" data-m="delYes">Delete it</button><button class="btn ghost" data-m="close">Keep it</button></div>`)
+  })[a]();
+}
+function openDrawer(id, focusAdd) {
+  const n = N(id); if (!n) return;
+  UI.drawer = id; UI.sel = id; renderDrawer(); $('#drawer').classList.add('open'); closeMenu();
+  if (focusAdd) setTimeout(() => { const i = $('#dAdd'); if (i) i.focus(); }, 300);
+}
+function closeDrawer() { if (!UI.drawer) return; UI.drawer = null; $('#drawer').classList.remove('open'); }
+function renderDrawer() {
+  const n = N(UI.drawer); if (!n) { closeDrawer(); return; }
+  const r = isRoot(n), leaf = isLeaf(n), col = r ? '#F5A447' : colorOf(n);
+  const path = pathOf(n).slice(0, -1).map(x => esc(trunc(x.text || 'Goal', 110, '500 12px Inter'))).join(' / ');
+  let h = `<div class="dhead"><div style="min-width:0"><div class="mini">${path || 'Your goal'}</div><div class="eyebrow" style="color:${col};margin-top:2px">${r ? 'Goal' : leaf ? 'Task' : 'Branch'}</div></div><button class="iconbtn" data-d="close" aria-label="Close">${I.x}</button></div>`;
+  h += `<textarea class="inp" data-dk="text" rows="2" style="font-weight:700;font-size:17px" aria-label="Text">${esc(n.text)}</textarea>`;
+  h += `<div class="dsec"><div class="lbl">How? Add the next level</div><div class="addrow"><input class="inp" id="dAdd" placeholder="One way to do this..." autocomplete="off"><button class="btn" data-d="add">Add</button></div>`;
+  if (n.children.length) h += `<div class="kidlist">${kids(n).map(k => `<div class="kid"><span class="grow" data-d="go" data-id="${k.id}">${esc(k.text || 'Untitled')}</span><button data-d="go" data-id="${k.id}" aria-label="Open">\u203a</button></div>`).join('')}</div><div class="seg ginger"><button class="${n.mode === 'any' ? 'on' : ''}" data-d="mode" data-v="any">Pick any</button><button class="${n.mode === 'all' ? 'on' : ''}" data-d="mode" data-v="all">All of these</button></div>`;
+  h += '</div>';
+  if (leaf) {
+    const rd = readyOf(n);
+    h += `<div class="dsec"><div class="lbl">Ready check</div><div class="chips"><button class="ck ${rd.verb ? 'yes' : 'no'}" data-d="verb">${rd.verb ? '\u2713 Starts with an action' : 'Starts with an action?'}</button>${['You', 'Claude'].map(o => `<button class="ck${n.owner === o ? ' yes' : ''}" data-d="owner" data-v="${o}">${o}</button>`).join('')}<input class="ownin" data-dk="owner" placeholder="Someone else" value="${n.owner && n.owner !== 'You' && n.owner !== 'Claude' ? esc(n.owner) : ''}" aria-label="Other owner"></div><div class="chips" style="margin-top:8px">${TIMES.map(([m, l]) => `<button class="chip${+n.minutes === m ? ' on' : ''}" data-d="min" data-v="${m}">${l}</button>`).join('')}</div></div>`;
+    h += `<div class="dsec"><div class="lbl">Who does it</div><div class="seg">${['claude', 'draft', 'you'].map(k => `<button class="${n.tag === k ? 'on' : ''}" data-d="tag" data-v="${k}">${TAGS[k].short}</button>`).join('')}</div><div class="mini" style="margin-top:6px">${n.tag ? TAGS[n.tag].label + '.' : 'Not tagged yet. Step 7 asks a few quick questions.'}</div></div>`;
+    h += `<div class="dsec"><div class="lbl">Rank</div><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">${[['impact', 'Impact', '#F5A447'], ['confidence', 'Sure', '#6FA3D6'], ['effort', 'Effort', '#A78BFA']].map(([k, l, c]) => `<span class="rater">${l}<span class="dots" style="--c:${c}">${[1, 2, 3].map(v => `<button class="${n[k] >= v ? 'on' : ''}" data-d="rate" data-f="${k}" data-v="${v}" aria-label="${l} ${v}"></button>`).join('')}</span></span>`).join('')}<span class="score${scoreOf(n) == null ? ' none' : ''}" style="margin-left:auto">${scoreOf(n) == null ? '\u00b7' : scoreOf(n)}</span></div></div>`;
+    h += `<div class="dsec"><div class="lbl">When</div><div class="seg" style="margin-bottom:8px">${Object.entries(STATUS).map(([k, l]) => `<button class="${n.status === k ? 'on' : ''}" data-d="status" data-v="${k}">${l}</button>`).join('')}</div><input type="date" class="inp" data-dk="due" value="${esc(n.due)}" style="max-width:200px" aria-label="Due date"></div>`;
+    h += `<div class="dsec"><div class="lbl">If-then plan</div><div class="ifthen"><span>When</span><input class="inp" data-dk="ifWhen" value="${esc(n.ifWhen)}" placeholder="it\u2019s Monday at 9 AM"><span>I will</span><input class="inp" data-dk="ifDo" value="${esc(n.ifDo)}" placeholder="${esc(lcFirst(n.text))}"><span>It fails if</span><input class="inp" data-dk="fails" value="${esc(n.fails)}" placeholder="something urgent comes up"><span>So I will</span><input class="inp" data-dk="fix" value="${esc(n.fix)}" placeholder="do it first thing the next morning"></div></div>`;
+  }
+  const hasCf = n.cfar && (n.cfar.chips || []).length;
+  h += `<div class="dsec"><div class="lbl">What is it for?</div><div class="mini" style="margin-bottom:8px">${hasCf ? esc(n.cfar.mustKeep || n.cfar.chips.join(', ')).replace(/\n/g, '<br>') : 'Use this when the task changes something people already do.'}</div><button class="btn ghost sm" data-d="cfar">${I.shield} ${hasCf ? 'Edit the check' : 'Run the check'}</button></div>`;
+  h += `<div class="dsec"><div class="lbl">Notes</div><textarea class="inp" data-dk="note" rows="2" placeholder="Anything worth remembering">${esc(n.note)}</textarea></div>`;
+  h += `<div class="dsec row" style="flex-wrap:wrap;gap:8px">${leaf && (n.tag === 'claude' || n.tag === 'draft') ? `<button class="btn navy sm" data-d="claude">${I.claude} Hand to Claude</button>` : ''}<button class="btn ghost sm" data-d="ideas">${I.claude} Ideas from Claude</button>${!r ? `<button class="btn ghost sm" data-d="up" aria-label="Move up">${I.up}</button><button class="btn ghost sm" data-d="down" aria-label="Move down">${I.down}</button><button class="btn ghost sm" data-d="parent">Up a level</button><button class="btn ghost sm" data-d="del" style="color:var(--bad)">${I.trash} Delete</button>` : ''}</div>`;
+  $('#drawer').innerHTML = h;
+}
+function drawerAction(b) {
+  const a = b.dataset.d, n = N(UI.drawer); if (!n && a !== 'close') return;
+  const re = () => { touchTree(); renderDrawer(); refreshCurrent(); };
+  switch (a) {
+    case 'close': closeDrawer(); refreshCurrent(); return;
+    case 'add': { const i = $('#dAdd'), v = i.value.trim(); if (!v) { i.focus(); return; } addChild(n.id, v); re(); setTimeout(() => { const j = $('#dAdd'); if (j) j.focus(); }, 30); return; }
+    case 'go': openDrawer(b.dataset.id); refreshCurrent(); return;
+    case 'mode': n.mode = b.dataset.v; re(); return;
+    case 'verb': n.verbOk = readyOf(n).verb ? false : true; re(); return;
+    case 'owner': n.owner = n.owner === b.dataset.v ? '' : b.dataset.v; re(); return;
+    case 'min': n.minutes = +n.minutes === +b.dataset.v ? null : +b.dataset.v; re(); return;
+    case 'tag': n.tag = n.tag === b.dataset.v ? null : b.dataset.v; if (n.tag && !n.owner) n.owner = n.tag === 'claude' ? 'Claude' : 'You'; re(); return;
+    case 'rate': n[b.dataset.f] = +b.dataset.v; re(); return;
+    case 'status': n.status = b.dataset.v; if (n.status === 'week' && !n.due) n.due = addBiz(1); re(); return;
+    case 'cfar': openCfar(n.id); return;
+    case 'claude': copyText(taskPrompt(n)).then(ok => toast(ok ? 'Copied. Paste it into Claude.' : 'Copy failed')); return;
+    case 'ideas': copyText(ideasPrompt(n)).then(ok => toast(ok ? 'Copied. Paste it into Claude, then add what you like.' : 'Copy failed')); return;
+    case 'up': moveSibling(n.id, -1); re(); return;
+    case 'down': moveSibling(n.id, 1); re(); return;
+    case 'parent': openDrawer(n.parentId); refreshCurrent(); return;
+    case 'del': pushUndo('delete'); removeNode(n.id); closeDrawer(); touchTree(); refreshCurrent(); toast('Deleted', {label: 'Undo', fn: undo}); return;
+  }
+}
+
+/* ---------- Welcome ---------- */
+function welcomeTreeSVG() {
+  const L = (d, c, delay, dash) => `<path class="wp" d="${d}" stroke="${c}" style="animation-delay:${delay}s"${dash ? ' stroke-dasharray="6 5"' : ''}/>`;
+  const box = (x, y, w, h, c, text, delay, chip, sub) => `<g class="wn" style="animation-delay:${delay}s"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="11" fill="#1B2029" stroke="${c}" stroke-width="1.6"/><rect x="${x + 1}" y="${y + h / 2 - 8}" width="3" height="16" rx="1.5" fill="${c}"/><text x="${x + 12}" y="${y + (chip ? 16 : h / 2 + 4)}" style="font:600 11.5px Inter,sans-serif;fill:#F8FAFC">${text}</text>${chip ? `<rect x="${x + 12}" y="${y + 21}" width="${chip[1]}" height="14" rx="7" fill="${chip[2]}"${chip[3] ? ` stroke="${chip[3]}"` : ''}/><text x="${x + 12 + chip[1] / 2}" y="${y + 31}" text-anchor="middle" style="font:700 8.5px Inter,sans-serif;fill:${chip[4]}">${chip[0]}</text>` : ''}${sub || ''}</g>`;
+  const C = ['#F5A447', '#6FA3D6', '#3CC9A5'];
+  const claude = ['Claude', 40, '#2B5B82', null, '#fff'], draft = ['Claude drafts', 64, 'none', '#F5A447', '#FBB76A'], you = ['You', 28, '#F5A447', null, '#16110a'];
+  let s = '<svg class="wltree" viewBox="0 0 520 372" role="img" aria-label="An example goal tree growing">';
+  s += '<defs><radialGradient id="wlg"><stop offset="0" stop-color="#F5A447" stop-opacity=".45"/><stop offset="1" stop-color="#F5A447" stop-opacity="0"/></radialGradient><linearGradient id="wlr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f3d5c"/><stop offset="1" stop-color="#161b24"/></linearGradient></defs>';
+  s += '<circle class="glowpulse" cx="86" cy="196" r="96" fill="url(#wlg)"/>';
+  s += L('M86,112 L86,164', '#6FA3D6', .25) + L('M156,196 C187,196 187,74 218,74', C[0], .55, 1) + L('M156,196 C187,196 187,196 218,196', C[1], .62, 1) + L('M156,196 C187,196 187,318 218,318', C[2], .69, 1);
+  s += L('M336,74 C358,74 358,38 380,38', C[0], 1.05) + L('M336,74 C358,74 358,104 380,104', C[0], 1.1) + L('M336,196 C358,196 358,166 380,166', C[1], 1.15) + L('M336,196 C358,196 358,228 380,228', C[1], 1.2) + L('M336,318 C358,318 358,290 380,290', C[2], 1.25) + L('M336,318 C358,318 358,350 380,350', C[2], 1.3);
+  s += `<g class="wn" style="animation-delay:.05s"><rect x="16" y="62" width="140" height="50" rx="11" fill="rgba(43,91,130,.25)" stroke="#6FA3D6" stroke-dasharray="3 4" stroke-width="1.4"/><text x="28" y="80" style="font:800 9px Inter,sans-serif;fill:#6FA3D6;letter-spacing:.12em">WHY</text><text x="28" y="98" style="font:500 11px Inter,sans-serif;fill:#B4BECC">No one client can sink us</text></g>`;
+  s += `<g class="wn" style="animation-delay:.15s"><rect x="16" y="164" width="140" height="64" rx="14" fill="url(#wlr)" stroke="#F5A447" stroke-width="2"/><circle cx="40" cy="190" r="12" fill="none" stroke="#2a3140" stroke-width="4"/><circle cx="40" cy="190" r="12" fill="none" stroke="#F5A447" stroke-width="4" stroke-linecap="round" stroke-dasharray="28 75.4" transform="rotate(-90 40 190)"/><text x="60" y="187" style="font:700 12.5px Syne,Inter,sans-serif;fill:#F8FAFC">Book 8 calls</text><text x="60" y="203" style="font:700 12.5px Syne,Inter,sans-serif;fill:#F8FAFC">a month</text><text x="28" y="220" style="font:500 9.5px Inter,sans-serif;fill:#8A96A8">3 of 8 a month</text></g>`;
+  s += box(218, 52, 118, 44, C[0], 'Referrals', .8) + box(218, 174, 118, 44, C[1], 'Partners', .86) + box(218, 296, 118, 44, C[2], 'Cold email', .92);
+  s += box(380, 20, 126, 38, C[0], 'List 20 names', 1.4, you) + box(380, 86, 126, 38, C[0], 'Draft the ask', 1.48, draft) + box(380, 148, 126, 38, C[1], 'Research partners', 1.56, claude) + box(380, 210, 126, 38, C[1], 'Book 3 intros', 1.64, you) + box(380, 272, 126, 38, C[2], 'Build a list of 50', 1.72, claude) + box(380, 334, 126, 38, C[2], 'Write a short email', 1.8, draft);
+  return s + '</svg>';
+}
+function showWelcome(force) {
+  const w = $('#welcome');
+  w.innerHTML = `<div class="wl"><div class="wlcopy"><div class="eyebrow">Ginger Up \u00b7 Goal Tree</div><h1>Turn any goal into a plan you can <em>start today.</em></h1><p class="lead">Ask why once. Ask how until every branch ends in a task. Then decide who does what, and lock in this week.</p>
+    <div class="wlsteps"><div class="wlstep"><i>01</i><b>Why</b><span>Check you picked the right goal</span></div><div class="wlstep"><i>02</i><b>How</b><span>Grow the tree down to tasks</span></div><div class="wlstep"><i>03</i><b>Who and when</b><span>Tag, rank and commit</span></div></div>
+    <div class="wlcta"><button class="btn lg" data-wl="start">Start a goal tree</button><button class="btn ghost lg" data-wl="sample">See a finished sample</button>${S.trees.length && force ? '<button class="linkbtn" data-wl="close">Back to my tree</button>' : '<button class="linkbtn" data-wl="restore">Load a backup</button>'}</div>
+    <div class="footer-note">Your trees stay in this browser. Nothing is sent anywhere. Built on goal factoring and goal-tree planning methods.</div></div>
+    <div class="wlvis">${welcomeTreeSVG()}</div></div>`;
+  w.classList.add('on');
+}
+function hideWelcome() { $('#welcome').classList.remove('on'); }
+
+/* ---------- Wiring ---------- */
+function bindAll() {
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
+  $('#treeSel').addEventListener('change', e => {
+    const v = e.target.value;
+    if (v === '__new') { newTree(''); return; }
+    S.activeId = v; UI.sel = null; UI.tagFlow = null; closeDrawer(); resetMaps(); save(); rerender();
+  });
+  $('#brandBtn').addEventListener('click', () => showWelcome(true));
+  $('#claudeBtn').addEventListener('click', () => { if (T()) openClaude(); });
+  $('#menuBtn').addEventListener('click', e => { e.stopPropagation(); if ($('#menu').classList.contains('on')) closeMenu(); else openMenu(); });
+  $('#menu').addEventListener('click', e => { const b = e.target.closest('[data-mi]'); if (b) menuAction(b.dataset.mi); });
+  document.addEventListener('click', e => { if (!e.target.closest('#menu') && !e.target.closest('#menuBtn')) closeMenu(); });
+  $('#stepper').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) gotoStep(+b.dataset.step); else if (e.target.closest('[data-goplan]')) setView('plan'); });
+  const col = $('#stepcol');
+  col.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled && ACT[b.dataset.a]) { e.preventDefault(); ACT[b.dataset.a](b, e); } });
+  col.addEventListener('input', e => {
+    const el = e.target, t = T(); if (!t) return;
+    if (el.dataset.k) { if (el.dataset.k === 'root.text') { R().text = el.value; renderHeaderTitle(); } else setPath(t, el.dataset.k, el.value); liveChange(); }
+    else if (el.dataset.nk) { const n = N(el.dataset.nid); if (n) { n[el.dataset.nk] = el.value; liveChange(); } }
+    else if (el.dataset.fk) { const f = t.split.factors.find(x => x.id === el.dataset.fid); if (f) { f[el.dataset.fk] = el.value; const nd = f.nodeId && N(f.nodeId); if (el.dataset.fk === 'label' && nd) nd.text = el.value; liveChange(); } }
+  });
+  col.addEventListener('change', e => { const el = e.target; if (el.dataset.nsel) { const n = N(el.dataset.nid); if (n) { n[el.dataset.nsel] = el.value ? +el.value : null; touchTree(); renderBuild({keepScroll: true}); } } });
+  $('#drawer').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) drawerAction(b); });
+  $('#drawer').addEventListener('input', e => { const el = e.target, n = N(UI.drawer); if (!n || !el.dataset.dk) return; n[el.dataset.dk] = el.value; touchTree(); scheduleRefresh(); if (el.dataset.dk === 'text' && isRoot(n)) renderHeaderTitle(); });
+  $('#drawer').addEventListener('keydown', e => { if (e.target.id === 'dAdd' && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); drawerAction({dataset: {d: 'add'}}); } });
+  $('#modalBg').addEventListener('click', e => { if (e.target.id === 'modalBg') closeModal(); });
+  $('#modal').addEventListener('click', async e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    const a = b.dataset.m, v = b.dataset.v;
+    if (a === 'close') closeModal();
+    else if (a === 'ctab') openClaude(v);
+    else if (a === 'copy') { const ok = await copyText(PROMPTS[v]()); toast(ok ? 'Copied. Paste it into Claude.' : 'Copy failed. Select the text and copy it.'); }
+    else if (a === 'dlmd') download(slug(R().text) + (v === 'tree' ? '' : '-for-claude') + '.md', PROMPTS[v](), 'text/markdown');
+    else if (a === 'raceGo') raceGo();
+    else if (a === 'cfChip') { const c = N(UI.cfarId).cfar; c.chips = c.chips.includes(v) ? c.chips.filter(x => x !== v) : c.chips.concat(v); if (!c.edited) c.mustKeep = cfarAuto(c); renderCfar(); }
+    else if (a === 'cfAdd') cfarAdd($('#cfAdd').value);
+    else if (a === 'cfMiss') cfarAdd($('#cfMiss').value);
+    else if (a === 'cfBtn') { N(UI.cfarId).cfar.button = v; renderCfar(); }
+    else if (a === 'cfSave') { touchTree(); closeModal(); if (UI.drawer) renderDrawer(); refreshCurrent(); toast('Saved. A shield marks this task on the map.'); }
+    else if (a === 'delYes') { pushUndo('tree'); const id = S.activeId; S.trees = S.trees.filter(t => t.id !== id); S.activeId = S.trees.length ? S.trees[S.trees.length - 1].id : null; closeModal(); closeDrawer(); resetMaps(); save(); rerender(); toast('Tree deleted', {label: 'Undo', fn: () => { undo(); hideWelcome(); }}); }
+  });
+  $('#modal').addEventListener('input', e => {
+    const el = e.target;
+    if (el.dataset.race) { UI.race[el.dataset.race][+el.dataset.i] = el.value; $('#raceOut').innerHTML = raceOutHTML(); }
+    else if (el.dataset.cf) { const c = N(UI.cfarId).cfar; c[el.dataset.cf] = el.value; if (el.dataset.cf === 'mustKeep') c.edited = true; }
+  });
+  $('#modal').addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'cfAdd') { e.preventDefault(); cfarAdd(e.target.value); } if (e.target.id === 'cfMiss') { e.preventDefault(); cfarAdd(e.target.value); } });
+  $('#v-plan').addEventListener('click', e => {
+    const b = e.target.closest('[data-p]'); if (!b) return; const a = b.dataset.p;
+    if (a === 'claude') openClaude(); else if (a === 'md') { download(slug(R().text) + '.md', treeMD(), 'text/markdown'); toast('Downloaded'); }
+    else if (a === 'ics') { download(slug(R().text) + '.ics', buildICS(), 'text/calendar'); toast('Calendar file downloaded. Open it to add the dates.'); }
+    else if (a === 'print') window.print(); else if (a === 'backup') downloadBackup();
+  });
+  $('#welcome').addEventListener('click', e => {
+    const b = e.target.closest('[data-wl]'); if (!b) return; const a = b.dataset.wl;
+    S.welcomed = true; save();
+    if (a === 'start') { const t = T(); if (t && !(R().text || '').trim() && !R().children.length) { hideWelcome(); S.view = 'build'; t.step = 0; rerender(); } else newTree(''); }
+    else if (a === 'sample') loadSample('sales');
+    else if (a === 'close') { hideWelcome(); rerender(); }
+    else if (a === 'restore') $('#fileIn').click();
+  });
+  $('#fileIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => restoreFrom(String(rd.result)); rd.readAsText(f); e.target.value = ''; });
+  bindBoard(); bindWeek();
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if ($('#modalBg').classList.contains('on')) closeModal(); else if ($('#menu').classList.contains('on')) closeMenu(); else if (UI.drawer) { closeDrawer(); refreshCurrent(); } }
+    const inField = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) || e.target.isContentEditable;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && !inField) { e.preventDefault(); undo(); }
+  });
+  let rt = 0;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { [buildMap, mainMap].forEach(m => { m.needFit = true; }); if (S.view === 'build') buildMap.render(); else if (S.view === 'map') mainMap.render(); else if (S.view === 'sun') sunView.render(); }, 160); });
+}
+function renderHeaderTitle() { const o = $(`#treeSel option[value="${S.activeId}"]`); if (o) o.textContent = trunc(R().text || 'Untitled goal', 230, '400 14px Inter'); }
+function liveChange() { touchTree(); scheduleRefresh(); const ui = STEP_UI[STEPS[curStep()].id]; if (ui && ui.live) ui.live(); }
+
+function init() {
+  buildMap = new MapView($('#buildMap'));
+  mainMap = new MapView($('#mainMap'), {onBg: () => { if (UI.drawer) { closeDrawer(); } UI.sel = null; mainMap.render(); }});
+  sunView = new SunView($('#sunHost'), $('#sunSide'));
+  bindAll();
+  S.trees.forEach(normalizeTree);
+  if (!T() && S.trees.length) S.activeId = S.trees[0].id;
+  renderHeader();
+  if (!T()) showWelcome(); else rerender();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { [buildMap, mainMap].forEach(m => { m.needFit = true; }); if (T()) renderView(); });
+  window.__goalTree = {buildFromSpec, backupJSON, state: () => S, restoreFrom};
+}
+init();
+})();
+</script>
+</body>
+</html>
